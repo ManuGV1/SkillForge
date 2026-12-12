@@ -444,7 +444,9 @@ export const ModelName = {
   PageVisit: 'PageVisit',
   Resume: 'Resume',
   PlacementQuestion: 'PlacementQuestion',
-  PlacementAttempt: 'PlacementAttempt'
+  PlacementAttempt: 'PlacementAttempt',
+  PlacementResearchSource: 'PlacementResearchSource',
+  PlacementResearchItem: 'PlacementResearchItem'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -460,7 +462,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "role" | "user" | "profile" | "teamMember" | "account" | "session" | "verificationToken" | "careerPath" | "roadmap" | "roadmapStage" | "course" | "courseModule" | "lesson" | "resource" | "enrollment" | "lessonProgress" | "questionTopic" | "question" | "submission" | "assessment" | "assessmentAttempt" | "assessmentResult" | "project" | "projectTask" | "projectSubmission" | "company" | "companyRole" | "interviewQuestion" | "placementResource" | "readinessScore" | "review" | "reviewReport" | "certificate" | "badge" | "notification" | "savedItem" | "subscription" | "order" | "stageTopic" | "userTopicProgress" | "dsaProblem" | "dsaHint" | "userDsaProgress" | "supportRequest" | "pageVisit" | "resume" | "placementQuestion" | "placementAttempt"
+    modelProps: "role" | "user" | "profile" | "teamMember" | "account" | "session" | "verificationToken" | "careerPath" | "roadmap" | "roadmapStage" | "course" | "courseModule" | "lesson" | "resource" | "enrollment" | "lessonProgress" | "questionTopic" | "question" | "submission" | "assessment" | "assessmentAttempt" | "assessmentResult" | "project" | "projectTask" | "projectSubmission" | "company" | "companyRole" | "interviewQuestion" | "placementResource" | "readinessScore" | "review" | "reviewReport" | "certificate" | "badge" | "notification" | "savedItem" | "subscription" | "order" | "stageTopic" | "userTopicProgress" | "dsaProblem" | "dsaHint" | "userDsaProgress" | "supportRequest" | "pageVisit" | "resume" | "placementQuestion" | "placementAttempt" | "placementResearchSource" | "placementResearchItem"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -4016,6 +4018,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PlacementResearchSource: {
+      payload: Prisma.$PlacementResearchSourcePayload<ExtArgs>
+      fields: Prisma.PlacementResearchSourceFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PlacementResearchSourceFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlacementResearchSourcePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PlacementResearchSourceFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlacementResearchSourcePayload>
+        }
+        findFirst: {
+          args: Prisma.PlacementResearchSourceFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlacementResearchSourcePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PlacementResearchSourceFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlacementResearchSourcePayload>
+        }
+        findMany: {
+          args: Prisma.PlacementResearchSourceFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlacementResearchSourcePayload>[]
+        }
+        create: {
+          args: Prisma.PlacementResearchSourceCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlacementResearchSourcePayload>
+        }
+        createMany: {
+          args: Prisma.PlacementResearchSourceCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PlacementResearchSourceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlacementResearchSourcePayload>[]
+        }
+        delete: {
+          args: Prisma.PlacementResearchSourceDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlacementResearchSourcePayload>
+        }
+        update: {
+          args: Prisma.PlacementResearchSourceUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlacementResearchSourcePayload>
+        }
+        deleteMany: {
+          args: Prisma.PlacementResearchSourceDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PlacementResearchSourceUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PlacementResearchSourceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlacementResearchSourcePayload>[]
+        }
+        upsert: {
+          args: Prisma.PlacementResearchSourceUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlacementResearchSourcePayload>
+        }
+        aggregate: {
+          args: Prisma.PlacementResearchSourceAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePlacementResearchSource>
+        }
+        groupBy: {
+          args: Prisma.PlacementResearchSourceGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PlacementResearchSourceGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PlacementResearchSourceCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PlacementResearchSourceCountAggregateOutputType> | number
+        }
+      }
+    }
+    PlacementResearchItem: {
+      payload: Prisma.$PlacementResearchItemPayload<ExtArgs>
+      fields: Prisma.PlacementResearchItemFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PlacementResearchItemFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlacementResearchItemPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PlacementResearchItemFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlacementResearchItemPayload>
+        }
+        findFirst: {
+          args: Prisma.PlacementResearchItemFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlacementResearchItemPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PlacementResearchItemFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlacementResearchItemPayload>
+        }
+        findMany: {
+          args: Prisma.PlacementResearchItemFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlacementResearchItemPayload>[]
+        }
+        create: {
+          args: Prisma.PlacementResearchItemCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlacementResearchItemPayload>
+        }
+        createMany: {
+          args: Prisma.PlacementResearchItemCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PlacementResearchItemCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlacementResearchItemPayload>[]
+        }
+        delete: {
+          args: Prisma.PlacementResearchItemDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlacementResearchItemPayload>
+        }
+        update: {
+          args: Prisma.PlacementResearchItemUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlacementResearchItemPayload>
+        }
+        deleteMany: {
+          args: Prisma.PlacementResearchItemDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PlacementResearchItemUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PlacementResearchItemUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlacementResearchItemPayload>[]
+        }
+        upsert: {
+          args: Prisma.PlacementResearchItemUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlacementResearchItemPayload>
+        }
+        aggregate: {
+          args: Prisma.PlacementResearchItemAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePlacementResearchItem>
+        }
+        groupBy: {
+          args: Prisma.PlacementResearchItemGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PlacementResearchItemGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PlacementResearchItemCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PlacementResearchItemCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -4716,6 +4866,17 @@ export const PlacementQuestionScalarFieldEnum = {
   formulaOrTip: 'formulaOrTip',
   hints: 'hints',
   isActive: 'isActive',
+  role: 'role',
+  round: 'round',
+  year: 'year',
+  sourceUrl: 'sourceUrl',
+  evidenceType: 'evidenceType',
+  isApproved: 'isApproved',
+  isPractice: 'isPractice',
+  sourcePdfName: 'sourcePdfName',
+  sourcePage: 'sourcePage',
+  approvedBy: 'approvedBy',
+  approvedAt: 'approvedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -4734,6 +4895,71 @@ export const PlacementAttemptScalarFieldEnum = {
 } as const
 
 export type PlacementAttemptScalarFieldEnum = (typeof PlacementAttemptScalarFieldEnum)[keyof typeof PlacementAttemptScalarFieldEnum]
+
+
+export const PlacementResearchSourceScalarFieldEnum = {
+  id: 'id',
+  url: 'url',
+  domain: 'domain',
+  title: 'title',
+  company: 'company',
+  status: 'status',
+  itemCount: 'itemCount',
+  errorMessage: 'errorMessage',
+  httpStatus: 'httpStatus',
+  sourceType: 'sourceType',
+  pageCount: 'pageCount',
+  uploadedBy: 'uploadedBy',
+  extractedAt: 'extractedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PlacementResearchSourceScalarFieldEnum = (typeof PlacementResearchSourceScalarFieldEnum)[keyof typeof PlacementResearchSourceScalarFieldEnum]
+
+
+export const PlacementResearchItemScalarFieldEnum = {
+  id: 'id',
+  sourceId: 'sourceId',
+  sourceUrl: 'sourceUrl',
+  pageTitle: 'pageTitle',
+  company: 'company',
+  companyMatch: 'companyMatch',
+  isUncertain: 'isUncertain',
+  role: 'role',
+  round: 'round',
+  year: 'year',
+  evidenceType: 'evidenceType',
+  categoryId: 'categoryId',
+  subtopic: 'subtopic',
+  title: 'title',
+  description: 'description',
+  difficulty: 'difficulty',
+  type: 'type',
+  options: 'options',
+  correctAnswer: 'correctAnswer',
+  hasVerifiedAnswer: 'hasVerifiedAnswer',
+  explanation: 'explanation',
+  status: 'status',
+  isDuplicate: 'isDuplicate',
+  duplicateOfTitle: 'duplicateOfTitle',
+  duplicateOfId: 'duplicateOfId',
+  similarityScore: 'similarityScore',
+  rawSnippet: 'rawSnippet',
+  pageNumber: 'pageNumber',
+  ocrConfidence: 'ocrConfidence',
+  hasDiagram: 'hasDiagram',
+  needsManualReview: 'needsManualReview',
+  reviewNotes: 'reviewNotes',
+  publishedQuestionId: 'publishedQuestionId',
+  reviewedBy: 'reviewedBy',
+  reviewedAt: 'reviewedAt',
+  rejectionReason: 'rejectionReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PlacementResearchItemScalarFieldEnum = (typeof PlacementResearchItemScalarFieldEnum)[keyof typeof PlacementResearchItemScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -5027,6 +5253,8 @@ export type GlobalOmitConfig = {
   resume?: Prisma.ResumeOmit
   placementQuestion?: Prisma.PlacementQuestionOmit
   placementAttempt?: Prisma.PlacementAttemptOmit
+  placementResearchSource?: Prisma.PlacementResearchSourceOmit
+  placementResearchItem?: Prisma.PlacementResearchItemOmit
 }
 
 /* Types for Logging */

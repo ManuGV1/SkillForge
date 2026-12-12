@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { syncStudentReadinessScore } from "@/lib/analytics/studentAnalytics";
 
 export async function POST(
   req: NextRequest,
@@ -39,6 +40,12 @@ export async function POST(
         solvedAt: new Date(),
       },
     });
+
+    try {
+      await syncStudentReadinessScore(userId);
+    } catch (syncErr) {
+      console.warn("[api/dsa/solve] readiness sync warning:", syncErr);
+    }
 
     return NextResponse.json({ success: true });
   } catch (err) {

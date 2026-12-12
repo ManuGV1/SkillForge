@@ -10,7 +10,14 @@ import {
   Map,
   FileText,
   Briefcase,
+  Target,
+  TrendingUp,
+  AlertTriangle,
+  CheckCircle2,
+  Code2,
+  ArrowUpRight,
 } from "lucide-react";
+import { getStudentAnalytics } from "@/lib/analytics/studentAnalytics";
 
 export default async function DashboardPage() {
   const session = await auth();
@@ -130,6 +137,7 @@ export default async function DashboardPage() {
     stagesWithLock[stagesWithLock.length - 1];
 
   const stageLabels = ["BEGINNER", "INTERMEDIATE", "ADVANCED", "EXPERT"];
+  const analytics = await getStudentAnalytics(user.id);
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 space-y-10">
@@ -315,6 +323,202 @@ export default async function DashboardPage() {
                 ))}
               </div>
             )}
+          </div>
+
+          {/* Performance & Readiness Analytics */}
+          <div className="border border-border-sharp bg-bg-surface p-6 rounded-sm space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border-sharp/40 pb-3">
+              <div>
+                <span className="font-mono text-[9px] text-primary font-bold uppercase tracking-wider">
+                  UNIFIED ANALYTICS
+                </span>
+                <h3 className="font-display text-sm font-semibold tracking-wider text-text-main uppercase mt-0.5">
+                  PERFORMANCE &amp; READINESS
+                </h3>
+              </div>
+              <Link
+                href="/placement"
+                className="font-mono text-[10px] text-primary hover:text-primary-dim uppercase tracking-wider inline-flex items-center gap-1"
+              >
+                Practice Hub <ArrowUpRight className="h-3 w-3" />
+              </Link>
+            </div>
+
+            {/* Top 4 KPIs */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="p-3.5 rounded-sm bg-bg-base border border-border-sharp space-y-1">
+                <span className="font-mono text-[9px] text-text-sub uppercase tracking-wider flex items-center gap-1">
+                  <Target className="h-3 w-3 text-primary" /> Readiness
+                </span>
+                <p className="font-display text-xl font-black text-primary">
+                  {analytics.readiness.overall}%
+                </p>
+                <span className="font-mono text-[10px] text-text-dim block">
+                  {analytics.hasActivity ? "Calculated from activity" : "No attempts yet"}
+                </span>
+              </div>
+
+              <div className="p-3.5 rounded-sm bg-bg-base border border-border-sharp space-y-1">
+                <span className="font-mono text-[9px] text-text-sub uppercase tracking-wider flex items-center gap-1">
+                  <TrendingUp className="h-3 w-3 text-emerald-400" /> Accuracy
+                </span>
+                <p className="font-display text-xl font-black text-text-main">
+                  {analytics.placement.accuracy}%
+                </p>
+                <span className="font-mono text-[10px] text-text-dim block">
+                  {analytics.placement.uniqueSolved} solved / {analytics.placement.totalAttempts} tries
+                </span>
+              </div>
+
+              <div className="p-3.5 rounded-sm bg-bg-base border border-border-sharp space-y-1">
+                <span className="font-mono text-[9px] text-text-sub uppercase tracking-wider flex items-center gap-1">
+                  <Code2 className="h-3 w-3 text-purple-400" /> DSA Sandbox
+                </span>
+                <p className="font-display text-xl font-black text-text-main">
+                  {analytics.dsa.solved}
+                  <span className="text-xs font-mono text-text-sub font-normal">
+                    /{analytics.dsa.totalProblems}
+                  </span>
+                </p>
+                <span className="font-mono text-[10px] text-text-dim block">
+                  Problems solved
+                </span>
+              </div>
+
+              <div className="p-3.5 rounded-sm bg-bg-base border border-border-sharp space-y-1">
+                <span className="font-mono text-[9px] text-text-sub uppercase tracking-wider flex items-center gap-1">
+                  <Map className="h-3 w-3 text-amber-400" /> Roadmap
+                </span>
+                <p className="font-display text-xl font-black text-text-main">
+                  {analytics.roadmap.percent}%
+                </p>
+                <span className="font-mono text-[10px] text-text-dim block">
+                  {analytics.roadmap.topicsCompleted}/{analytics.roadmap.topicsTotal} topics
+                </span>
+              </div>
+            </div>
+
+            {/* Category Breakdown */}
+            <div className="space-y-3">
+              <span className="font-mono text-[10px] text-text-sub uppercase tracking-wider block">
+                Placement Category Readiness
+              </span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {analytics.placement.categories.map((cat) => (
+                  <div
+                    key={cat.categoryId}
+                    className="p-3 rounded-sm bg-bg-base border border-border-sharp/80 space-y-2"
+                  >
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-sans font-semibold text-text-main truncate pr-2">
+                        {cat.name}
+                      </span>
+                      <span className="font-mono text-[11px] font-bold text-primary shrink-0">
+                        {cat.score}%
+                      </span>
+                    </div>
+                    <div className="h-1.5 w-full bg-bg-surface rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-primary transition-all duration-500"
+                        style={{ width: `${cat.score}%` }}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between font-mono text-[10px] text-text-dim">
+                      <span>{cat.attempts} attempts</span>
+                      <span>{cat.accuracy}% accuracy</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Strengths & Weaknesses */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="p-4 rounded-sm bg-bg-base border border-border-sharp space-y-2.5">
+                <span className="font-mono text-[10px] text-emerald-400 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                  <CheckCircle2 className="h-3.5 w-3.5" /> Strengths
+                </span>
+                {analytics.strengths.length === 0 ? (
+                  <p className="font-sans text-xs text-text-dim leading-relaxed">
+                    Complete placement questions or DSA problems to surface your strongest areas.
+                  </p>
+                ) : (
+                  <ul className="space-y-2">
+                    {analytics.strengths.map((s) => (
+                      <li key={s.area} className="text-xs border-l-2 border-emerald-500/60 pl-2.5">
+                        <span className="font-semibold text-text-main block">
+                          {s.area} ({s.score}%)
+                        </span>
+                        <span className="text-[11px] text-text-dim">{s.detail}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              <div className="p-4 rounded-sm bg-bg-base border border-border-sharp space-y-2.5">
+                <span className="font-mono text-[10px] text-amber-400 font-bold uppercase tracking-wider flex items-center gap-1.5">
+                  <AlertTriangle className="h-3.5 w-3.5" /> Focus Areas
+                </span>
+                {analytics.weaknesses.length === 0 ? (
+                  <p className="font-sans text-xs text-text-dim leading-relaxed">
+                    {analytics.hasActivity
+                      ? "No low-scoring categories detected yet. Keep practicing to test harder questions."
+                      : "Start practicing to identify topics that need improvement."}
+                  </p>
+                ) : (
+                  <ul className="space-y-2">
+                    {analytics.weaknesses.map((w) => (
+                      <li key={w.area} className="text-xs border-l-2 border-amber-500/60 pl-2.5">
+                        <span className="font-semibold text-text-main block">
+                          {w.area} ({w.score}%)
+                        </span>
+                        <span className="text-[11px] text-text-dim">{w.detail}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+
+            {/* Actionable Recommendations */}
+            <div className="space-y-2.5">
+              <span className="font-mono text-[10px] text-text-sub uppercase tracking-wider block">
+                Recommended Next Steps
+              </span>
+              <div className="space-y-2">
+                {analytics.recommendations.map((rec) => (
+                  <Link
+                    key={rec.title}
+                    href={rec.href}
+                    className="flex items-center justify-between gap-3 p-3 rounded-sm bg-bg-base border border-border-sharp hover:border-primary/50 transition-colors group"
+                  >
+                    <div className="space-y-0.5 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`font-mono text-[9px] font-bold px-1.5 py-0.5 rounded-sm uppercase ${
+                            rec.priority === "HIGH"
+                              ? "bg-primary/20 text-primary border border-primary/30"
+                              : rec.priority === "MEDIUM"
+                              ? "bg-amber-950/50 text-amber-300 border border-amber-800/40"
+                              : "bg-bg-surface text-text-sub border border-border-sharp"
+                          }`}
+                        >
+                          {rec.priority}
+                        </span>
+                        <span className="font-sans text-xs font-semibold text-text-main truncate group-hover:text-primary transition-colors">
+                          {rec.title}
+                        </span>
+                      </div>
+                      <p className="font-sans text-[11px] text-text-dim truncate">
+                        {rec.reason}
+                      </p>
+                    </div>
+                    <ChevronRight className="h-4 w-4 text-text-sub group-hover:text-primary shrink-0" />
+                  </Link>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
 

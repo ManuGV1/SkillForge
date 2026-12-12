@@ -23,6 +23,7 @@ import {
   AnimatedCTA,
 } from "@/components/ui/HeroAnimations";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
+import { WordCycler } from "@/components/ui/WordCycler";
 
 export default function Home() {
   const careerPaths = [
@@ -176,6 +177,9 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* WORD CYCLER: "YOUR FUTURE IN ___" */}
+      <WordCycler />
 
       {/* SECTION 2: INTRODUCTION */}
       <section className="py-24 bg-bg-surface border-b border-border-sharp">

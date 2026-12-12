@@ -98,7 +98,9 @@ export const ModelName = {
   PageVisit: 'PageVisit',
   Resume: 'Resume',
   PlacementQuestion: 'PlacementQuestion',
-  PlacementAttempt: 'PlacementAttempt'
+  PlacementAttempt: 'PlacementAttempt',
+  PlacementResearchSource: 'PlacementResearchSource',
+  PlacementResearchItem: 'PlacementResearchItem'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -778,6 +780,17 @@ export const PlacementQuestionScalarFieldEnum = {
   formulaOrTip: 'formulaOrTip',
   hints: 'hints',
   isActive: 'isActive',
+  role: 'role',
+  round: 'round',
+  year: 'year',
+  sourceUrl: 'sourceUrl',
+  evidenceType: 'evidenceType',
+  isApproved: 'isApproved',
+  isPractice: 'isPractice',
+  sourcePdfName: 'sourcePdfName',
+  sourcePage: 'sourcePage',
+  approvedBy: 'approvedBy',
+  approvedAt: 'approvedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -796,6 +809,71 @@ export const PlacementAttemptScalarFieldEnum = {
 } as const
 
 export type PlacementAttemptScalarFieldEnum = (typeof PlacementAttemptScalarFieldEnum)[keyof typeof PlacementAttemptScalarFieldEnum]
+
+
+export const PlacementResearchSourceScalarFieldEnum = {
+  id: 'id',
+  url: 'url',
+  domain: 'domain',
+  title: 'title',
+  company: 'company',
+  status: 'status',
+  itemCount: 'itemCount',
+  errorMessage: 'errorMessage',
+  httpStatus: 'httpStatus',
+  sourceType: 'sourceType',
+  pageCount: 'pageCount',
+  uploadedBy: 'uploadedBy',
+  extractedAt: 'extractedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PlacementResearchSourceScalarFieldEnum = (typeof PlacementResearchSourceScalarFieldEnum)[keyof typeof PlacementResearchSourceScalarFieldEnum]
+
+
+export const PlacementResearchItemScalarFieldEnum = {
+  id: 'id',
+  sourceId: 'sourceId',
+  sourceUrl: 'sourceUrl',
+  pageTitle: 'pageTitle',
+  company: 'company',
+  companyMatch: 'companyMatch',
+  isUncertain: 'isUncertain',
+  role: 'role',
+  round: 'round',
+  year: 'year',
+  evidenceType: 'evidenceType',
+  categoryId: 'categoryId',
+  subtopic: 'subtopic',
+  title: 'title',
+  description: 'description',
+  difficulty: 'difficulty',
+  type: 'type',
+  options: 'options',
+  correctAnswer: 'correctAnswer',
+  hasVerifiedAnswer: 'hasVerifiedAnswer',
+  explanation: 'explanation',
+  status: 'status',
+  isDuplicate: 'isDuplicate',
+  duplicateOfTitle: 'duplicateOfTitle',
+  duplicateOfId: 'duplicateOfId',
+  similarityScore: 'similarityScore',
+  rawSnippet: 'rawSnippet',
+  pageNumber: 'pageNumber',
+  ocrConfidence: 'ocrConfidence',
+  hasDiagram: 'hasDiagram',
+  needsManualReview: 'needsManualReview',
+  reviewNotes: 'reviewNotes',
+  publishedQuestionId: 'publishedQuestionId',
+  reviewedBy: 'reviewedBy',
+  reviewedAt: 'reviewedAt',
+  rejectionReason: 'rejectionReason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PlacementResearchItemScalarFieldEnum = (typeof PlacementResearchItemScalarFieldEnum)[keyof typeof PlacementResearchItemScalarFieldEnum]
 
 
 export const SortOrder = {

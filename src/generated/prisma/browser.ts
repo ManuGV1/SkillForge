@@ -257,3 +257,13 @@ export type PlacementQuestion = Prisma.PlacementQuestionModel
  * 
  */
 export type PlacementAttempt = Prisma.PlacementAttemptModel
+/**
+ * Model PlacementResearchSource
+ * 
+ */
+export type PlacementResearchSource = Prisma.PlacementResearchSourceModel
+/**
+ * Model PlacementResearchItem
+ * 
+ */
+export type PlacementResearchItem = Prisma.PlacementResearchItemModel

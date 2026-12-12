@@ -23,6 +23,9 @@ import {
   Terminal,
   ChevronDown,
   ChevronUp,
+  Award,
+  FileText,
+  ExternalLink,
 } from "lucide-react";
 import { PlacementQuestion } from "@/lib/placement/placementTypes";
 
@@ -37,7 +40,15 @@ interface QuestionPracticeModalProps {
     questionId: string,
     isCorrect: boolean,
     backendAttempts?: number,
-    serverSolvedIds?: string[]
+    serverSolvedIds?: string[],
+    updatedReadiness?: {
+      overall: number;
+      aptitude: number;
+      logical: number;
+      verbal: number;
+      dsa: number;
+      coreCs: number;
+    } | null
   ) => void;
   onToggleBookmark: (questionId: string) => void;
   /** When true, the modal shows the guest-limit auth gate instead of allowing submission */
@@ -46,6 +57,8 @@ interface QuestionPracticeModalProps {
   onSignInClick?: () => void;
   /** Number of guest attempts already used */
   guestAttemptsUsed?: number;
+  /** Learn mode enables hints & step-by-step study; Practice mode hides hints until submitted */
+  practiceMode?: "learn" | "practice";
 }
 
 export default function QuestionPracticeModal({
@@ -60,6 +73,7 @@ export default function QuestionPracticeModal({
   isGuestLimited = false,
   onSignInClick,
   guestAttemptsUsed = 0,
+  practiceMode = "learn",
 }: QuestionPracticeModalProps) {
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [submitted, setSubmitted] = useState<boolean>(false);
@@ -154,7 +168,13 @@ export default function QuestionPracticeModal({
       setSubmitted(true);
       setShowExplanation(true);
       const isCorrect = data.isCorrect ?? (selectedOption === question.correctAnswer);
-      onSolveQuestion(question.id, isCorrect, data.guestAttempts, data.solvedQuestionIds);
+      onSolveQuestion(
+        question.id,
+        isCorrect,
+        data.guestAttempts,
+        data.solvedQuestionIds,
+        data.updatedReadiness
+      );
     } catch {
       setSubmitted(true);
       setShowExplanation(true);
@@ -283,7 +303,13 @@ export default function QuestionPracticeModal({
 
       setSubmitted(true);
       setShowExplanation(true);
-      onSolveQuestion(question.id, true, data.guestAttempts, data.solvedQuestionIds);
+      onSolveQuestion(
+        question.id,
+        true,
+        data.guestAttempts,
+        data.solvedQuestionIds,
+        data.updatedReadiness
+      );
     } catch {
       setSubmitted(true);
       setShowExplanation(true);
@@ -340,6 +366,45 @@ export default function QuestionPracticeModal({
             <span className="font-mono text-[11px] text-text-sub border border-border-sharp px-2 py-0.5 rounded-sm bg-bg-elevated/40">
               {question.subtopic.replace(/-/g, " ").toUpperCase()}
             </span>
+            {question.companies && question.companies.length > 0 && (
+              <span className="flex items-center gap-1 font-mono text-[10px] font-semibold text-primary bg-primary/10 border border-primary/30 px-2 py-0.5 rounded-sm">
+                <Building2 className="h-3 w-3" /> {question.companies.join(", ")}
+              </span>
+            )}
+            {question.role && (
+              <span className="font-mono text-[10px] text-cyan-400 bg-cyan-950/30 border border-cyan-800/30 px-2 py-0.5 rounded-sm">
+                {question.role}
+              </span>
+            )}
+            {question.round && (
+              <span className="font-mono text-[10px] text-amber-300 bg-amber-950/30 border border-amber-800/30 px-2 py-0.5 rounded-sm">
+                {question.round}
+              </span>
+            )}
+            {question.evidenceType === "CANDIDATE_REPORTED" || question.evidenceType === "INTERVIEW_DEBRIEF" ? (
+              <span className="font-mono text-[10px] text-cyan-400 bg-cyan-950/40 border border-cyan-800/40 px-2 py-0.5 rounded-sm font-semibold flex items-center gap-1">
+                <Award className="h-2.5 w-2.5" /> Candidate-Reported Debrief
+              </span>
+            ) : question.evidenceType === "SYLLABUS_ALIGNED" || question.evidenceType === "OFFICIAL_SYLLABUS_PATTERN" ? (
+              <span className="font-mono text-[10px] text-amber-300 bg-amber-950/40 border border-amber-800/40 px-2 py-0.5 rounded-sm font-semibold flex items-center gap-1">
+                <FileText className="h-2.5 w-2.5" /> Official Syllabus Pattern
+              </span>
+            ) : (
+              <span className="font-mono text-[10px] text-emerald-400 bg-emerald-950/40 border border-emerald-800/40 px-2 py-0.5 rounded-sm font-semibold flex items-center gap-1">
+                <Sparkles className="h-2.5 w-2.5" /> SkillForge Practice Question
+              </span>
+            )}
+            {question.sourceUrl && (
+              <a
+                href={question.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="View Official Hiring Source"
+                className="font-mono text-[10px] text-primary hover:text-primary-dim border border-primary/30 bg-primary/10 px-2 py-0.5 rounded-sm flex items-center gap-1 transition-colors"
+              >
+                <ExternalLink className="h-2.5 w-2.5" /> Official Source
+              </a>
+            )}
             {isCodeQuestion && (
               <span className="flex items-center gap-1 font-mono text-[11px] text-purple-400 bg-purple-950/30 border border-purple-800/30 px-2 py-0.5 rounded-sm">
                 <Code2 className="h-3 w-3" /> Interactive Coding
@@ -669,25 +734,36 @@ export default function QuestionPracticeModal({
           )}
 
           {/* ========================================================== */}
-          {/* PROGRESSIVE HINTS SECTION */}
+          {/* PROGRESSIVE HINTS SECTION (Learn Mode, or after submit) */}
           {/* ========================================================== */}
-          {question.hints && question.hints.length > 0 && (
+          {(practiceMode === "learn" || submitted) && question.hints && question.hints.length > 0 && (
             <div className="p-3.5 rounded-sm bg-bg-base border border-border-sharp/80 space-y-2">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
                 <span className="font-mono text-xs font-bold uppercase tracking-wider text-text-sub flex items-center gap-1.5">
                   <Sparkles className="h-3.5 w-3.5 text-amber-400" />
                   Progressive Hints ({revealedHints}/{question.hints.length})
                 </span>
 
-                {revealedHints < question.hints.length && (
-                  <button
-                    type="button"
-                    onClick={() => setRevealedHints((prev) => Math.min(prev + 1, question.hints!.length))}
-                    className="font-mono text-[11px] text-amber-400 hover:text-amber-300 font-semibold transition-colors"
-                  >
-                    {revealedHints === 0 ? "Unlock Hint 1" : "Unlock Hint 2"}
-                  </button>
-                )}
+                <div className="flex items-center gap-3">
+                  {revealedHints < question.hints.length && (
+                    <button
+                      type="button"
+                      onClick={() => setRevealedHints((prev) => Math.min(prev + 1, question.hints!.length))}
+                      className="font-mono text-[11px] text-amber-400 hover:text-amber-300 font-semibold transition-colors"
+                    >
+                      {revealedHints === 0 ? "Unlock Hint 1" : "Unlock Hint 2"}
+                    </button>
+                  )}
+                  {practiceMode === "learn" && !showExplanation && (
+                    <button
+                      type="button"
+                      onClick={() => setShowExplanation(true)}
+                      className="font-mono text-[11px] text-primary hover:text-primary-dim font-semibold transition-colors"
+                    >
+                      Reveal Step-by-Step Solution
+                    </button>
+                  )}
+                </div>
               </div>
 
               {revealedHints > 0 && (
@@ -709,7 +785,7 @@ export default function QuestionPracticeModal({
           )}
 
           {/* Formula or Quick Tip Box */}
-          {question.formulaOrTip && (
+          {(practiceMode === "learn" || submitted) && question.formulaOrTip && (
             <div className="flex items-start gap-2.5 p-3 rounded-sm bg-primary/5 border border-primary/20 text-text-dim text-xs">
               <Lightbulb className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" />
               <div>

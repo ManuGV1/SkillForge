@@ -35,6 +35,22 @@ interface PlacementMockTestModalProps {
   negativeMarking?: number;
   isAuthenticated?: boolean;
   onTestCompleted?: (result: MockTestResult) => void;
+  onBatchPersisted?: (payload: {
+    solvedQuestionIds?: string[];
+    updatedReadiness?: {
+      overall: number;
+      aptitude: number;
+      logical: number;
+      verbal: number;
+      dsa: number;
+      coreCs: number;
+    } | null;
+    recordedAnswers: Array<{
+      questionId: string;
+      selectedAnswerIndex: number;
+      isCorrect: boolean;
+    }>;
+  }) => void;
 }
 
 export default function PlacementMockTestModal({
@@ -46,6 +62,7 @@ export default function PlacementMockTestModal({
   negativeMarking = 0.25,
   isAuthenticated = false,
   onTestCompleted,
+  onBatchPersisted,
 }: PlacementMockTestModalProps) {
   // Test phases: "START" | "IN_PROGRESS" | "RESULT"
   const [phase, setPhase] = useState<"START" | "IN_PROGRESS" | "RESULT">("START");
@@ -270,25 +287,44 @@ export default function PlacementMockTestModal({
     setResult(finalResult);
     setPhase("RESULT");
 
-    // Persist attempts if authenticated
-    if (isAuthenticated) {
-      questions.forEach(async (q) => {
+    // Persist attempts in a single batch call if authenticated
+    const answeredItems = questions
+      .map((q) => {
         const state = questionStates[q.id];
         if (state?.selectedOption !== null && state?.selectedOption !== undefined) {
-          try {
-            await fetch("/api/placement/practice", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                questionId: q.id,
-                selectedAnswerIndex: state.selectedOption,
-              }),
-            });
-          } catch {
-            // Silently fall back
-          }
+          return {
+            questionId: q.id,
+            selectedAnswerIndex: state.selectedOption,
+            isCorrect: Number(state.selectedOption) === Number(q.correctAnswer),
+          };
         }
-      });
+        return null;
+      })
+      .filter((item): item is { questionId: string; selectedAnswerIndex: number; isCorrect: boolean } => item !== null);
+
+    if (isAuthenticated && answeredItems.length > 0) {
+      try {
+        const res = await fetch("/api/placement/practice/batch", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            answers: answeredItems.map(({ questionId, selectedAnswerIndex }) => ({
+              questionId,
+              selectedAnswerIndex,
+            })),
+          }),
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          onBatchPersisted?.({
+            solvedQuestionIds: data.solvedQuestionIds,
+            updatedReadiness: data.updatedReadiness,
+            recordedAnswers: answeredItems,
+          });
+        }
+      } catch {
+        // Silently fall back
+      }
     }
 
     if (onTestCompleted) {

@@ -6,6 +6,7 @@ import Link from "next/link";
 import ResumeForm from "@/components/resume/ResumeForm";
 import { ResumePreview, ResumeData } from "@/components/resume/ResumePreview";
 import ResumeLockedView from "@/components/resume/ResumeLockedView";
+import SkillAssessmentPanel from "@/components/resume/SkillAssessmentPanel";
 import {
   FileText,
   Loader2,
@@ -14,6 +15,7 @@ import {
   Eye,
   Edit3,
   ArrowLeft,
+  Target,
 } from "lucide-react";
 
 export default function ResumeBuilderPage() {
@@ -34,6 +36,8 @@ export default function ResumeBuilderPage() {
 
   // Mobile view mode toggle (editor vs preview)
   const [mobileMode, setMobileMode] = useState<"editor" | "preview">("editor");
+  // Main section tab: Resume Builder vs Skill Assessment
+  const [activeSection, setActiveSection] = useState<"builder" | "assessment">("builder");
 
   const previewRef = useRef<HTMLDivElement>(null);
 
@@ -45,7 +49,11 @@ export default function ResumeBuilderPage() {
         .then((json) => {
           if (!isMounted) return;
           if (json.success) {
-            setIsUnlocked(!!json.isUnlocked);
+            const unlocked = !!json.isUnlocked;
+            setIsUnlocked(unlocked);
+            if (!unlocked) {
+              setActiveSection("assessment");
+            }
             if (json.milestones) setMilestones(json.milestones);
             if (json.resume) {
               const r = json.resume;
@@ -164,12 +172,20 @@ export default function ResumeBuilderPage() {
     return <ResumeLockedView isLoggedIn={false} />;
   }
 
-  // 3. Logged-in but locked milestone state
-  if (!isUnlocked) {
-    return <ResumeLockedView isLoggedIn={true} milestones={milestones} />;
-  }
+  const fallbackResumeData: ResumeData = resumeData || {
+    title: "My Technical Resume",
+    templateId: "modern-ats",
+    fullName: session.user.name || "",
+    email: session.user.email || "",
+    skills: [],
+    education: [],
+    experience: [],
+    projects: [],
+    certifications: [],
+    achievements: [],
+  };
 
-  // 4. Unlocked Resume Builder UI
+  // 3. Logged-in UI (Skill Assessment is always free & unlocked; Resume Builder honors milestone)
   return (
     <div className="min-h-screen bg-bg-base py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-[1600px] mx-auto space-y-6">
@@ -190,9 +206,9 @@ export default function ResumeBuilderPage() {
 
             <h1 className="text-xl sm:text-2xl font-display font-bold text-text-main flex items-center gap-2.5">
               <FileText className="w-6 h-6 text-primary" />
-              SkillForge Resume Builder
+              SkillForge Resume &amp; Skill Analyzer
               <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-950/60 border border-emerald-800/60 text-emerald-400 font-medium">
-                UNLOCKED
+                {isUnlocked ? "UNLOCKED" : "SKILL ASSESSMENT FREE"}
               </span>
             </h1>
           </div>
@@ -213,8 +229,37 @@ export default function ResumeBuilderPage() {
               </div>
             )}
 
+            {/* Section Switcher: Resume Builder vs Skill Assessment */}
+            <div className="inline-flex p-1 rounded-sm bg-bg-surface border border-border-sharp">
+              <button
+                type="button"
+                onClick={() => setActiveSection("builder")}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-xs font-mono transition-colors cursor-pointer ${
+                  activeSection === "builder"
+                    ? "bg-primary text-bg-base font-bold"
+                    : "text-text-dim hover:text-text-main"
+                }`}
+              >
+                <FileText className="w-3.5 h-3.5" />
+                <span>Resume Builder</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveSection("assessment")}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-xs font-mono transition-colors cursor-pointer ${
+                  activeSection === "assessment"
+                    ? "bg-primary text-bg-base font-bold"
+                    : "text-text-dim hover:text-text-main"
+                }`}
+              >
+                <Target className="w-3.5 h-3.5" />
+                <span>Skill Assessment</span>
+              </button>
+            </div>
+
             {/* Mobile View Switcher */}
-            <div className="inline-flex lg:hidden p-1 rounded-lg bg-bg-surface border border-border-sharp">
+            {activeSection === "builder" && isUnlocked && (
+              <div className="inline-flex lg:hidden p-1 rounded-lg bg-bg-surface border border-border-sharp">
               <button
                 onClick={() => setMobileMode("editor")}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono transition-colors cursor-pointer ${
@@ -238,11 +283,16 @@ export default function ResumeBuilderPage() {
                 <span>Preview</span>
               </button>
             </div>
+            )}
           </div>
         </div>
 
-        {/* 2-Column Split Workspace */}
-        {resumeData && (
+        {/* Section Content */}
+        {activeSection === "assessment" ? (
+          <SkillAssessmentPanel resumeData={fallbackResumeData} />
+        ) : !isUnlocked ? (
+          <ResumeLockedView isLoggedIn={true} milestones={milestones} />
+        ) : resumeData && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Left Column: Editor Form */}
             <div

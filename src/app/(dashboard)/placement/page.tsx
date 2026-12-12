@@ -10,7 +10,11 @@ import {
 import {
   getAllPlacementQuestions,
   getUserSolvedQuestionIds,
+  getUserPlacementAttemptHistory,
+  PlacementAttemptHistoryEntry,
 } from "@/lib/placement/placementDb";
+import { GENERAL_APTITUDE_QUESTIONS } from "@/lib/placement/generalAptitudeData";
+import { getStudentAnalytics } from "@/lib/analytics/studentAnalytics";
 import PlacementViewClient from "./PlacementViewClient";
 
 export const metadata: Metadata = {
@@ -38,26 +42,24 @@ export default async function PlacementPage(props: {
   }
 
   let readiness = {
-    overall: 48,
-    aptitude: 45,
-    logical: 52,
-    verbal: 40,
-    dsa: 58,
-    coreCs: 38,
+    overall: 0,
+    aptitude: 0,
+    logical: 0,
+    verbal: 0,
+    dsa: 0,
+    coreCs: 0,
   };
   let userProfile = null;
   let userSolvedQuestionIds: string[] = [];
+  let userAttemptHistory: PlacementAttemptHistoryEntry[] = [];
 
   // Fetch placement questions (DB overlay + baseline static fallback)
   const allQuestions = await getAllPlacementQuestions();
 
   if (userId) {
     try {
-      const [readinessRecord, profileRecord, solvedIds] = await Promise.all([
-        db.readinessScore.findFirst({
-          where: { userId },
-          orderBy: { updatedAt: "desc" },
-        }),
+      const [analytics, profileRecord, solvedIds, attemptHistory] = await Promise.all([
+        getStudentAnalytics(userId),
         db.profile.findUnique({
           where: { userId },
           select: {
@@ -69,27 +71,21 @@ export default async function PlacementPage(props: {
           },
         }),
         getUserSolvedQuestionIds(userId),
+        getUserPlacementAttemptHistory(userId, 30),
       ]);
 
       userProfile = profileRecord;
       userSolvedQuestionIds = solvedIds;
+      userAttemptHistory = attemptHistory;
 
-      if (readinessRecord) {
-        readiness = {
-          overall: Math.round(
-            (readinessRecord.aptitude +
-              readinessRecord.dsa +
-              readinessRecord.coreCs +
-              readinessRecord.programming) /
-              4
-          ),
-          aptitude: readinessRecord.aptitude || 45,
-          logical: readinessRecord.programming || 50,
-          verbal: 45,
-          dsa: readinessRecord.dsa || 55,
-          coreCs: readinessRecord.coreCs || 38,
-        };
-      }
+      readiness = {
+        overall: analytics.readiness.overall,
+        aptitude: analytics.readiness.aptitude,
+        logical: analytics.readiness.logical,
+        verbal: analytics.readiness.verbal,
+        dsa: analytics.readiness.dsa,
+        coreCs: analytics.readiness.coreCs,
+      };
     } catch (e) {
       console.error("Error fetching user placement profile:", e);
     }
@@ -106,6 +102,8 @@ export default async function PlacementPage(props: {
       initialQuestionId={initialQuestionId}
       initialGuestAttempts={initialGuestAttempts}
       initialSolvedQuestionIds={userSolvedQuestionIds}
+      generalAptitudeQuestions={GENERAL_APTITUDE_QUESTIONS}
+      initialAttemptHistory={userAttemptHistory}
     />
   );
 }

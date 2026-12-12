@@ -10,6 +10,7 @@ import {
   getAllPlacementQuestions,
   getUserSolvedQuestionIds,
 } from "@/lib/placement/placementDb";
+import { getStudentAnalytics } from "@/lib/analytics/studentAnalytics";
 
 export async function GET(req: Request) {
   try {
@@ -32,12 +33,12 @@ export async function GET(req: Request) {
     }
 
     let userReadiness = {
-      overall: 45,
-      aptitude: 40,
-      logical: 50,
-      verbal: 45,
-      dsa: 55,
-      coreCs: 35,
+      overall: 0,
+      aptitude: 0,
+      logical: 0,
+      verbal: 0,
+      dsa: 0,
+      coreCs: 0,
     };
     let userProfile = null;
     let userSolvedQuestionIds: string[] = [];
@@ -46,11 +47,8 @@ export async function GET(req: Request) {
     const allQuestions = await getAllPlacementQuestions();
 
     if (userId) {
-      const [readinessRecord, profileRecord, solvedIds] = await Promise.all([
-        db.readinessScore.findFirst({
-          where: { userId },
-          orderBy: { updatedAt: "desc" },
-        }),
+      const [analytics, profileRecord, solvedIds] = await Promise.all([
+        getStudentAnalytics(userId),
         db.profile.findUnique({
           where: { userId },
           select: {
@@ -67,23 +65,14 @@ export async function GET(req: Request) {
       userProfile = profileRecord;
       userSolvedQuestionIds = solvedIds;
 
-      if (readinessRecord) {
-        const avg = Math.round(
-          (readinessRecord.aptitude +
-            readinessRecord.dsa +
-            readinessRecord.coreCs +
-            readinessRecord.programming) /
-            4
-        );
-        userReadiness = {
-          overall: avg || 45,
-          aptitude: readinessRecord.aptitude || 40,
-          logical: readinessRecord.programming || 50,
-          verbal: 45,
-          dsa: readinessRecord.dsa || 55,
-          coreCs: readinessRecord.coreCs || 35,
-        };
-      }
+      userReadiness = {
+        overall: analytics.readiness.overall,
+        aptitude: analytics.readiness.aptitude,
+        logical: analytics.readiness.logical,
+        verbal: analytics.readiness.verbal,
+        dsa: analytics.readiness.dsa,
+        coreCs: analytics.readiness.coreCs,
+      };
     }
 
     // Return sanitized question list (questions with answers for client practice engine)
@@ -108,12 +97,12 @@ export async function GET(req: Request) {
       companies: COMPANY_TRACKS,
       questions: PLACEMENT_QUESTIONS,
       readiness: {
-        overall: 45,
-        aptitude: 40,
-        logical: 50,
-        verbal: 45,
-        dsa: 55,
-        coreCs: 35,
+        overall: 0,
+        aptitude: 0,
+        logical: 0,
+        verbal: 0,
+        dsa: 0,
+        coreCs: 0,
       },
       userProfile: null,
       isAuthenticated: false,

@@ -28,6 +28,9 @@ import {
   Award,
   Flame,
   Check,
+  FileText,
+  ExternalLink,
+  GraduationCap,
 } from "lucide-react";
 import {
   PlacementCategory,
@@ -39,6 +42,14 @@ import {
 } from "@/lib/placement/placementTypes";
 import QuestionPracticeModal from "@/components/placement/QuestionPracticeModal";
 import PlacementMockTestModal from "@/components/placement/PlacementMockTestModal";
+import GeneralAptitudeSection from "@/components/placement/GeneralAptitudeSection";
+import CompanyOverviewCard from "@/components/placement/CompanyOverviewCard";
+import { getCompanyProfile } from "@/lib/placement/companyProfiles";
+import { PlacementAttemptHistoryEntry } from "@/lib/placement/placementDb";
+import {
+  matchesCompanyFilter,
+  isApprovedActiveQuestion,
+} from "@/lib/placement/placementCompanyMatcher";
 
 /** Maximum number of question submissions allowed for guest users */
 const GUEST_ATTEMPT_LIMIT = 3;
@@ -67,9 +78,11 @@ interface PlacementViewClientProps {
   initialQuestionId?: string | null;
   initialGuestAttempts?: number;
   initialSolvedQuestionIds?: string[];
+  generalAptitudeQuestions?: PlacementQuestion[];
+  initialAttemptHistory?: PlacementAttemptHistoryEntry[];
 }
 
-type TabKey = "explore" | "topic-wise" | "personalized" | "mock-tests" | "mixed-practice";
+type TabKey = "explore" | "topic-wise" | "personalized" | "mock-tests" | "mixed-practice" | "company-wise" | "general-aptitude";
 
 export default function PlacementViewClient({
   categories,
@@ -81,6 +94,8 @@ export default function PlacementViewClient({
   initialQuestionId,
   initialGuestAttempts = 0,
   initialSolvedQuestionIds = [],
+  generalAptitudeQuestions = [],
+  initialAttemptHistory = [],
 }: PlacementViewClientProps) {
   const [activeTab, setActiveTab] = useState<TabKey>("explore");
 
@@ -90,6 +105,14 @@ export default function PlacementViewClient({
   const [selectedCompany, setSelectedCompany] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
 
+  // Filters for Company-Wise Practice
+  const [selectedCompanyTrack, setSelectedCompanyTrack] = useState<string>("TCS");
+  const [selectedCompanyCategory, setSelectedCompanyCategory] = useState<string>("all");
+  const [selectedCompanyRole, setSelectedCompanyRole] = useState<string>("all");
+  const [selectedCompanyRound, setSelectedCompanyRound] = useState<string>("all");
+  const [selectedCompanyDifficulty, setSelectedCompanyDifficulty] = useState<string>("all");
+  const [companySearchQuery, setCompanySearchQuery] = useState<string>("");
+
   // Solved & Bookmarked state (persisted in localStorage)
   const [solvedIds, setSolvedIds] = useState<Set<string>>(new Set());
   const [bookmarkedIds, setBookmarkedIds] = useState<Set<string>>(new Set());
@@ -97,8 +120,13 @@ export default function PlacementViewClient({
   // Readiness score state
   const [readiness, setReadiness] = useState(initialReadiness);
 
-  // Active Practice Modal Question
+  // Active Practice Modal Question & Mode
   const [activeQuestion, setActiveQuestion] = useState<PlacementQuestion | null>(null);
+  const [activePracticeMode, setActivePracticeMode] = useState<"learn" | "practice">("learn");
+  const [activeModalQuestions, setActiveModalQuestions] = useState<PlacementQuestion[] | null>(null);
+  const [attemptHistory, setAttemptHistory] = useState<PlacementAttemptHistoryEntry[]>(
+    initialAttemptHistory
+  );
 
   // Guest attempt tracking (persisted in sessionStorage and synced with server cookie)
   const [guestAttemptsUsed, setGuestAttemptsUsed] = useState<number>(initialGuestAttempts);
@@ -182,7 +210,15 @@ export default function PlacementViewClient({
     questionId: string,
     isCorrect: boolean,
     backendAttempts?: number,
-    serverSolvedIds?: string[]
+    serverSolvedIds?: string[],
+    updatedReadiness?: {
+      overall: number;
+      aptitude: number;
+      logical: number;
+      verbal: number;
+      dsa: number;
+      coreCs: number;
+    } | null
   ) => {
     const nextSolved = new Set(solvedIds);
     if (isCorrect) {
@@ -210,24 +246,39 @@ export default function PlacementViewClient({
       } catch {}
     }
 
-    if (isCorrect) {
-      setReadiness((prev) => ({
-        ...prev,
-        overall: Math.min(100, prev.overall + 2),
-      }));
+    if (updatedReadiness) {
+      setReadiness(updatedReadiness);
     }
+
+    // Record into local attemptHistory immediately
+    setAttemptHistory((prev) => [
+      {
+        id: `local-${questionId}-${Date.now()}`,
+        questionId,
+        selectedAnswer: 0,
+        isCorrect,
+        createdAt: new Date().toISOString(),
+      },
+      ...prev.slice(0, 49),
+    ]);
   };
 
   /**
    * Opens the practice modal for a question.
    * For guests: if they've used all attempts, show the auth gate modal instead.
    */
-  const openQuestion = (q: PlacementQuestion) => {
+  const openQuestion = (
+    q: PlacementQuestion,
+    mode: "learn" | "practice" = "learn",
+    modalList?: PlacementQuestion[]
+  ) => {
     if (!isAuthenticated && guestAttemptsUsed >= GUEST_ATTEMPT_LIMIT) {
       setPendingQuestion(q);
       setShowAuthGateModal(true);
       return;
     }
+    setActivePracticeMode(mode);
+    setActiveModalQuestions(modalList || null);
     setActiveQuestion(q);
     // Keep URL in sync with selected question so bookmarks/refresh keep question
     if (typeof window !== "undefined") {
@@ -240,6 +291,7 @@ export default function PlacementViewClient({
   const handleCloseModal = () => {
     setActiveQuestion(null);
     setPendingQuestion(null);
+    setActiveModalQuestions(null);
     if (typeof window !== "undefined" && window.location.search.includes("question")) {
       const url = new URL(window.location.href);
       url.searchParams.delete("question");
@@ -275,6 +327,9 @@ export default function PlacementViewClient({
   // Filtered questions in Explore All
   const filteredQuestions = useMemo(() => {
     return initialQuestions.filter((q) => {
+      if (!isApprovedActiveQuestion(q)) {
+        return false;
+      }
       // Category match
       if (selectedCategory !== "all" && q.categoryId !== selectedCategory) {
         return false;
@@ -283,13 +338,8 @@ export default function PlacementViewClient({
       if (selectedDifficulty !== "all" && q.difficulty !== selectedDifficulty) {
         return false;
       }
-      // Company match
-      if (
-        selectedCompany !== "all" &&
-        !q.companies.some((c) =>
-          c.toLowerCase().includes(selectedCompany.toLowerCase())
-        )
-      ) {
+      // Company match (supports canonical names, logos, and aliases)
+      if (!matchesCompanyFilter(q.companies, selectedCompany)) {
         return false;
       }
       // Search query
@@ -364,6 +414,10 @@ export default function PlacementViewClient({
       "technical-fundamentals": {
         name: "Core CS",
         score: readiness.coreCs,
+      },
+      "hr-interview": {
+        name: "HR & Behavioral",
+        score: Math.round((readiness.verbal + readiness.overall) / 2) || 50,
       },
     }),
     [readiness]
@@ -522,7 +576,7 @@ export default function PlacementViewClient({
       )}
 
       {/* Main View Selector Tabs */}
-      <div className="flex border-b border-border-sharp space-x-2">
+      <div className="flex border-b border-border-sharp space-x-2 overflow-x-auto scrollbar-none">
         <button
           onClick={() => setActiveTab("explore")}
           className={`flex items-center gap-2 px-4 py-2.5 font-sans text-xs font-semibold uppercase tracking-wider border-b-2 transition-all -mb-[1px] ${
@@ -557,6 +611,33 @@ export default function PlacementViewClient({
         >
           <Sparkles className="h-4 w-4" />
           Personalized Practice
+        </button>
+
+        <button
+          onClick={() => setActiveTab("company-wise")}
+          className={`flex items-center gap-2 px-4 py-2.5 font-sans text-xs font-semibold uppercase tracking-wider border-b-2 transition-all -mb-[1px] whitespace-nowrap ${
+            activeTab === "company-wise"
+              ? "border-primary text-primary bg-primary/5"
+              : "border-transparent text-text-sub hover:text-text-main"
+          }`}
+        >
+          <Building2 className="h-4 w-4" />
+          Company-Wise Practice
+        </button>
+
+        <button
+          onClick={() => setActiveTab("general-aptitude")}
+          className={`flex items-center gap-2 px-4 py-2.5 font-sans text-xs font-semibold uppercase tracking-wider border-b-2 transition-all -mb-[1px] whitespace-nowrap ${
+            activeTab === "general-aptitude"
+              ? "border-primary text-primary bg-primary/5"
+              : "border-transparent text-text-sub hover:text-text-main"
+          }`}
+        >
+          <GraduationCap className="h-4 w-4 text-emerald-400" />
+          <span>General Aptitude</span>
+          <span className="font-mono text-[9px] px-1.5 py-0.2 rounded-sm bg-emerald-950/50 text-emerald-400 border border-emerald-800/40">
+            {generalAptitudeQuestions.length}
+          </span>
         </button>
 
         <button
@@ -614,26 +695,37 @@ export default function PlacementViewClient({
               >
                 All Companies
               </button>
-              {companies.map((company) => (
-                <button
-                  key={company.id}
-                  onClick={() =>
-                    setSelectedCompany(
-                      selectedCompany === company.logo ? "all" : company.logo
-                    )
-                  }
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-sm font-sans text-xs font-semibold whitespace-nowrap border transition-all ${
-                    selectedCompany === company.logo
-                      ? "border-primary bg-primary/10 text-primary"
-                      : "border-border-sharp bg-bg-surface text-text-sub hover:text-text-main hover:bg-bg-elevated"
-                  }`}
-                >
-                  <span className="font-mono text-[10px] bg-bg-base border border-border-sharp px-1.5 py-0.2 rounded-sm text-text-dim">
-                    {company.logo}
-                  </span>
-                  <span>{company.name}</span>
-                </button>
-              ))}
+              {companies.map((company) => {
+                const companyKey = company.canonicalName || company.name;
+                const isSelected = selectedCompany === companyKey;
+                const companyCount = initialQuestions.filter(
+                  (q) =>
+                    isApprovedActiveQuestion(q) &&
+                    matchesCompanyFilter(q.companies, companyKey)
+                ).length;
+
+                return (
+                  <button
+                    key={company.id}
+                    onClick={() =>
+                      setSelectedCompany(isSelected ? "all" : companyKey)
+                    }
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-sm font-sans text-xs font-semibold whitespace-nowrap border transition-all ${
+                      isSelected
+                        ? "border-primary bg-primary/10 text-primary"
+                        : "border-border-sharp bg-bg-surface text-text-sub hover:text-text-main hover:bg-bg-elevated"
+                    }`}
+                  >
+                    <span className="font-mono text-[10px] bg-bg-base border border-border-sharp px-1.5 py-0.2 rounded-sm text-text-dim">
+                      {company.logo}
+                    </span>
+                    <span>{company.name}</span>
+                    <span className="font-mono text-[10px] text-text-dim">
+                      ({companyCount})
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -1370,6 +1462,7 @@ export default function PlacementViewClient({
       )}
 
       {/* TAB 5: MIXED PRACTICE */}
+      {/* TAB 5: MIXED PRACTICE */}
       {activeTab === "mixed-practice" && (() => {
         // Compute pseudo-random mixed question set based on difficulty and seed
         const mixedQuestions = initialQuestions
@@ -1486,20 +1579,572 @@ export default function PlacementViewClient({
         );
       })()}
 
+      {/* TAB 6: COMPANY-WISE PRACTICE */}
+      {activeTab === "company-wise" && (() => {
+        // 1. Available Company Tracks (derived from COMPANY_TRACKS covering all 13 agreed companies + extra tracks)
+        const availableCompanies = companies.map((track) => ({
+          id: track.canonicalName || track.name,
+          name: track.name,
+          code: track.logo,
+          popular: (track.canonicalName || track.name) === "TCS",
+          tagline: track.roles && track.roles.length > 0
+            ? track.roles.slice(0, 3).join(" • ")
+            : track.popularTopics.slice(0, 3).join(" • "),
+        }));
+
+        // 2. Company-Wise Categories (The 6 user-required categories)
+        const companyCategories = [
+          { id: "all", label: "All Categories", icon: Layers, countMatch: (q: PlacementQuestion) => true },
+          { id: "aptitude", label: "Aptitude", icon: Calculator, categoryKey: "quantitative-aptitude", countMatch: (q: PlacementQuestion) => q.categoryId === "quantitative-aptitude" },
+          { id: "logical", label: "Logical Reasoning", icon: BrainCircuit, categoryKey: "logical-reasoning", countMatch: (q: PlacementQuestion) => q.categoryId === "logical-reasoning" },
+          { id: "verbal", label: "Verbal", icon: BookOpenCheck, categoryKey: "verbal-ability", countMatch: (q: PlacementQuestion) => q.categoryId === "verbal-ability" },
+          { id: "dsa-coding", label: "DSA & Coding", icon: Binary, categoryKey: "dsa-coding", countMatch: (q: PlacementQuestion) => q.categoryId === "dsa-coding" },
+          { id: "technical", label: "Technical", icon: Cpu, categoryKey: "technical-fundamentals", countMatch: (q: PlacementQuestion) => q.categoryId === "technical-fundamentals" },
+          { id: "hr", label: "HR", icon: Award, categoryKey: "hr-interview", countMatch: (q: PlacementQuestion) => q.categoryId === "hr-interview" },
+        ];
+
+        // 3. Filter questions for the selected company (only active & approved)
+        const allCompanyQuestions = initialQuestions.filter((q) => {
+          return (
+            isApprovedActiveQuestion(q) &&
+            matchesCompanyFilter(q.companies, selectedCompanyTrack)
+          );
+        });
+
+        // 4. Apply category, role, round, difficulty, and search filters
+        const filteredCompanyQuestions = allCompanyQuestions.filter((q) => {
+          // Category filter
+          if (selectedCompanyCategory !== "all") {
+            const catMeta = companyCategories.find((c) => c.id === selectedCompanyCategory);
+            if (catMeta?.categoryKey && q.categoryId !== catMeta.categoryKey) {
+              return false;
+            }
+          }
+
+          // Role filter
+          if (selectedCompanyRole !== "all") {
+            const roleMatch = q.role && q.role.toLowerCase().includes(selectedCompanyRole.toLowerCase());
+            if (!roleMatch) return false;
+          }
+
+          // Round filter
+          if (selectedCompanyRound !== "all") {
+            const roundMatch = q.round && q.round.toLowerCase().includes(selectedCompanyRound.toLowerCase());
+            if (!roundMatch) return false;
+          }
+
+          // Difficulty filter
+          if (selectedCompanyDifficulty !== "all" && q.difficulty !== selectedCompanyDifficulty) {
+            return false;
+          }
+
+          // Search query
+          if (companySearchQuery.trim()) {
+            const query = companySearchQuery.toLowerCase().trim();
+            const inTitle = q.title.toLowerCase().includes(query);
+            const inDesc = q.description.toLowerCase().includes(query);
+            const inSubtopic = q.subtopic.toLowerCase().includes(query);
+            const inRole = q.role?.toLowerCase().includes(query);
+            if (!inTitle && !inDesc && !inSubtopic && !inRole) return false;
+          }
+
+          return true;
+        });
+
+        // 5. Compute Company Stats
+        const solvedCompanyQuestions = allCompanyQuestions.filter((q) => solvedIds.has(q.id));
+        const companyAccuracy = allCompanyQuestions.length > 0
+          ? Math.round((solvedCompanyQuestions.length / allCompanyQuestions.length) * 100)
+          : 0;
+
+        return (
+          <div className="space-y-6 animate-in fade-in duration-200">
+            {/* Company Selection Switcher */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[10px] font-semibold text-text-sub uppercase tracking-wider flex items-center gap-1.5">
+                  <Building2 className="h-3.5 w-3.5 text-primary" /> Target Placement Company Track:
+                </span>
+                <span className="font-mono text-[10px] text-text-dim">
+                  Starting with <span className="text-primary font-bold">TCS Recruitment Track</span>
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                {availableCompanies.map((comp) => {
+                  const isSelected = selectedCompanyTrack === comp.id;
+                  const compTotalQuestions = initialQuestions.filter(
+                    (q) =>
+                      isApprovedActiveQuestion(q) &&
+                      matchesCompanyFilter(q.companies, comp.id)
+                  ).length;
+
+                  return (
+                    <button
+                      key={comp.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedCompanyTrack(comp.id);
+                        setSelectedCompanyCategory("all");
+                        setSelectedCompanyRole("all");
+                        setSelectedCompanyRound("all");
+                        setSelectedCompanyDifficulty("all");
+                        setCompanySearchQuery("");
+                      }}
+                      className={`p-3 rounded-sm border text-left transition-all relative overflow-hidden flex flex-col justify-between ${
+                        isSelected
+                          ? "bg-bg-elevated/90 border-primary shadow-md shadow-primary/10 ring-1 ring-primary/40"
+                          : "bg-bg-surface/60 border-border-sharp hover:border-border-sharp hover:bg-bg-elevated/40"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-1 mb-1.5">
+                        <span className={`font-mono text-xs font-black uppercase tracking-wider ${isSelected ? "text-primary" : "text-text-main"}`}>
+                          {comp.code}
+                        </span>
+                        {comp.popular && (
+                          <span className="font-mono text-[9px] px-1.5 py-0.2 rounded-sm bg-primary/20 text-primary border border-primary/30 uppercase font-bold">
+                            Live v1
+                          </span>
+                        )}
+                      </div>
+                      <div>
+                        <h4 className="font-sans text-xs font-bold text-text-main line-clamp-1">{comp.name}</h4>
+                        <p className="font-sans text-[10px] text-text-dim line-clamp-1 mt-0.5">{comp.tagline}</p>
+                      </div>
+                      <div className="mt-2.5 pt-2 border-t border-border-sharp/40 flex items-center justify-between text-[10px] font-mono">
+                        <span className="text-text-sub">Question Bank</span>
+                        <span className={isSelected ? "text-primary font-bold" : "text-text-dim"}>
+                          {compTotalQuestions} Qs
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Company Information & Interview Preparation Overview (Expandable) */}
+            {(() => {
+              const companyProfile = getCompanyProfile(selectedCompanyTrack);
+              return companyProfile ? (
+                <CompanyOverviewCard key={companyProfile.key} profile={companyProfile} />
+              ) : null;
+            })()}
+
+            {/* TCS Recruitment Track Overview Card */}
+            {selectedCompanyTrack === "TCS" && (
+              <div className="p-5 rounded-sm bg-gradient-to-br from-bg-surface via-bg-elevated/80 to-bg-surface border border-primary/30 space-y-4 shadow-xl">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-mono text-[10px] px-2 py-0.5 rounded-sm bg-primary/20 text-primary border border-primary/30 font-bold uppercase tracking-wider">
+                        TCS Official Syllabus Pattern
+                      </span>
+                      <span className="font-mono text-[10px] px-2 py-0.5 rounded-sm bg-emerald-950/40 text-emerald-400 border border-emerald-800/40 uppercase tracking-wider">
+                        Verified Practice Suite
+                      </span>
+                      <span className="font-mono text-[10px] text-text-dim">
+                        Batch of 2024 / 2025 Hiring Cycle
+                      </span>
+                    </div>
+                    <h2 className="font-display text-lg sm:text-xl font-black text-text-main tracking-tight uppercase">
+                      Tata Consultancy Services — National Qualifier Test (TCS NQT)
+                    </h2>
+                    <p className="font-sans text-xs text-text-dim max-w-3xl leading-relaxed">
+                      Comprehensive practice module targeting the 3 TCS recruitment cadres: <span className="text-text-main font-semibold">TCS Ninja</span>, <span className="text-primary font-semibold">TCS Digital</span>, and <span className="text-amber-400 font-semibold">TCS Prime</span> across Cognitive Assessment, Advanced Coding, Technical Interview, and HR rounds.
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
+                      <a
+                        href="https://www.tcs.com/careers/india/tcs-all-india-nqt-hiring"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-mono text-[11px] text-primary hover:text-primary-dim inline-flex items-center gap-1.5 underline decoration-primary/40 underline-offset-2 transition-colors font-medium"
+                      >
+                        <ExternalLink className="h-3 w-3" /> Official TCS All India NQT Hiring Portal
+                      </a>
+                      <span className="text-text-dim text-[10px]">•</span>
+                      <span className="font-mono text-[10px] text-text-dim">
+                        Applicable Hiring Cycle: Batch of 2024 / 2025
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Quick Action: Start SkillForge Practice Mock */}
+                  <div className="flex-shrink-0 flex flex-col sm:flex-row md:flex-col gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const tcsMockSet = allCompanyQuestions.slice(0, 20);
+                        setActiveMockTest({
+                          isOpen: true,
+                          title: "SkillForge TCS NQT Practice Mock Test",
+                          questions: tcsMockSet.length >= 5 ? tcsMockSet : allCompanyQuestions,
+                          durationMinutes: 40,
+                          negativeMarking: 0.25,
+                        });
+                      }}
+                      className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-sm bg-primary hover:bg-primary-dim text-bg-base font-sans text-xs font-bold uppercase tracking-wider transition-colors shadow-lg shadow-primary/20"
+                    >
+                      <Timer className="h-4 w-4" />
+                      Start SkillForge TCS Practice Mock
+                    </button>
+                    <span className="text-[10px] font-mono text-text-dim text-center">
+                      SkillForge Practice Mock • 40 Mins • 20 Questions • -0.25 Neg Marking
+                    </span>
+                  </div>
+                </div>
+
+                {/* Important Notice Distinguishing Practice Questions */}
+                <div className="p-3 rounded-sm bg-bg-base/70 border border-border-sharp text-xs font-sans text-text-dim flex items-start gap-2.5">
+                  <div className="h-5 w-5 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center mt-0.5 flex-shrink-0">
+                    <span className="text-primary font-mono text-xs font-bold">i</span>
+                  </div>
+                  <div className="space-y-0.5">
+                    <p className="text-text-main font-medium">
+                      SkillForge Practice Question Integrity & Syllabus Alignment Notice:
+                    </p>
+                    <p className="text-[11px] leading-relaxed text-text-sub">
+                      All questions are SkillForge-created practice questions, official syllabus-aligned patterns, or verified candidate-reported interview debriefs. SkillForge does NOT host, claim, or publish live proprietary or leaked examination papers. All practice sets are designed for skill mastery and benchmark assessment.
+                    </p>
+                  </div>
+                </div>
+
+                {/* TCS Hiring Stages Tracker & Progress */}
+                <div className="pt-2 border-t border-border-sharp/40 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                  <div className="p-2.5 rounded-sm bg-bg-base/50 border border-border-sharp/60">
+                    <span className="font-mono text-[10px] text-text-sub uppercase tracking-wider block">Round 1</span>
+                    <span className="font-bold text-text-main mt-0.5 block">Cognitive Assessment</span>
+                    <span className="font-mono text-[10px] text-text-dim mt-0.5 block">Numerical • Reasoning • Verbal</span>
+                  </div>
+                  <div className="p-2.5 rounded-sm bg-bg-base/50 border border-border-sharp/60">
+                    <span className="font-mono text-[10px] text-text-sub uppercase tracking-wider block">Round 2</span>
+                    <span className="font-bold text-text-main mt-0.5 block">Advanced Coding</span>
+                    <span className="font-mono text-[10px] text-text-dim mt-0.5 block">2 Problems • 90 Mins</span>
+                  </div>
+                  <div className="p-2.5 rounded-sm bg-bg-base/50 border border-border-sharp/60">
+                    <span className="font-mono text-[10px] text-text-sub uppercase tracking-wider block">Round 3</span>
+                    <span className="font-bold text-text-main mt-0.5 block">Technical Interview</span>
+                    <span className="font-mono text-[10px] text-text-dim mt-0.5 block">DSA • OOPs • DBMS • OS</span>
+                  </div>
+                  <div className="p-2.5 rounded-sm bg-bg-base/50 border border-border-sharp/60">
+                    <span className="font-mono text-[10px] text-text-sub uppercase tracking-wider block">Round 4</span>
+                    <span className="font-bold text-text-main mt-0.5 block">HR & Behavioral</span>
+                    <span className="font-mono text-[10px] text-text-dim mt-0.5 block">STAR Scenarios • Culture Fit</span>
+                  </div>
+                </div>
+
+                {/* Progress Bar for TCS Track */}
+                <div className="pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-mono">
+                  <div className="flex items-center gap-2">
+                    <span className="text-text-sub">Your TCS Track Completion:</span>
+                    <span className="text-text-main font-bold">
+                      {solvedCompanyQuestions.length} of {allCompanyQuestions.length} Questions Solved
+                    </span>
+                    <span className="text-primary font-bold">({companyAccuracy}%)</span>
+                  </div>
+                  <div className="w-full sm:w-48 h-2 bg-bg-base rounded-full border border-border-sharp overflow-hidden">
+                    <div
+                      className="h-full bg-gradient-to-r from-primary to-amber-500 rounded-full transition-all duration-300"
+                      style={{ width: `${Math.min(100, (solvedCompanyQuestions.length / (allCompanyQuestions.length || 1)) * 100)}%` }}
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Category Navigation (The 6 User-Required Categories) */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[10px] font-semibold text-text-sub uppercase tracking-wider flex items-center gap-1.5">
+                  <Layers className="h-3.5 w-3.5 text-primary" /> Select Preparation Category:
+                </span>
+                <span className="font-mono text-[10px] text-text-dim">
+                  Showing {filteredCompanyQuestions.length} of {allCompanyQuestions.length} {selectedCompanyTrack} questions
+                </span>
+              </div>
+
+              {/* 6 Category Pills */}
+              <div className="flex flex-wrap gap-2">
+                {companyCategories.map((cat) => {
+                  const CatIcon = cat.icon;
+                  const isCatSelected = selectedCompanyCategory === cat.id;
+                  const count = allCompanyQuestions.filter(cat.countMatch).length;
+
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => setSelectedCompanyCategory(cat.id)}
+                      className={`flex items-center gap-2 px-3 py-1.5 rounded-sm text-xs font-semibold uppercase tracking-wider border transition-all ${
+                        isCatSelected
+                          ? "bg-primary text-bg-base border-primary shadow-md shadow-primary/20"
+                          : "bg-bg-surface border-border-sharp text-text-sub hover:text-text-main hover:border-border-sharp hover:bg-bg-elevated"
+                      }`}
+                    >
+                      <CatIcon className="h-3.5 w-3.5" />
+                      <span>{cat.label}</span>
+                      <span className={`font-mono text-[10px] px-1.5 py-0.2 rounded-sm ${isCatSelected ? "bg-bg-base/30 text-bg-base font-bold" : "bg-bg-elevated text-text-dim"}`}>
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Secondary Filter Bar: Role, Round, Difficulty & Search */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 bg-bg-surface border border-border-sharp rounded-sm">
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                {/* Role Filter */}
+                <select
+                  value={selectedCompanyRole}
+                  onChange={(e) => setSelectedCompanyRole(e.target.value)}
+                  className="bg-bg-base border border-border-sharp px-2.5 py-1.5 rounded-sm text-xs font-mono text-text-main focus:outline-none focus:border-primary"
+                >
+                  <option value="all">Role: All Roles</option>
+                  <option value="Ninja">Role: TCS Ninja</option>
+                  <option value="Digital">Role: TCS Digital</option>
+                  <option value="Prime">Role: TCS Prime</option>
+                </select>
+
+                {/* Round Filter */}
+                <select
+                  value={selectedCompanyRound}
+                  onChange={(e) => setSelectedCompanyRound(e.target.value)}
+                  className="bg-bg-base border border-border-sharp px-2.5 py-1.5 rounded-sm text-xs font-mono text-text-main focus:outline-none focus:border-primary"
+                >
+                  <option value="all">Round: All Rounds</option>
+                  <option value="Cognitive">Round: Cognitive Assessment</option>
+                  <option value="Coding">Round: Advanced Coding</option>
+                  <option value="Technical">Round: Technical Interview</option>
+                  <option value="HR">Round: HR & Behavioral</option>
+                </select>
+
+                {/* Difficulty Filter */}
+                <select
+                  value={selectedCompanyDifficulty}
+                  onChange={(e) => setSelectedCompanyDifficulty(e.target.value)}
+                  className="bg-bg-base border border-border-sharp px-2.5 py-1.5 rounded-sm text-xs font-mono text-text-main focus:outline-none focus:border-primary"
+                >
+                  <option value="all">Difficulty: All</option>
+                  <option value="EASY">Easy</option>
+                  <option value="MEDIUM">Medium</option>
+                  <option value="HARD">Hard</option>
+                </select>
+
+                {/* Clear Filters Button */}
+                {(selectedCompanyCategory !== "all" || selectedCompanyRole !== "all" || selectedCompanyRound !== "all" || selectedCompanyDifficulty !== "all" || companySearchQuery) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedCompanyCategory("all");
+                      setSelectedCompanyRole("all");
+                      setSelectedCompanyRound("all");
+                      setSelectedCompanyDifficulty("all");
+                      setCompanySearchQuery("");
+                    }}
+                    className="text-[11px] font-mono text-text-dim hover:text-primary flex items-center gap-1 px-1.5 py-1"
+                  >
+                    <RotateCcw className="h-3 w-3" /> Reset
+                  </button>
+                )}
+              </div>
+
+              {/* Keyword Search */}
+              <div className="relative w-full sm:w-64">
+                <input
+                  type="text"
+                  placeholder="Search questions or topics..."
+                  value={companySearchQuery}
+                  onChange={(e) => setCompanySearchQuery(e.target.value)}
+                  className="w-full bg-bg-base border border-border-sharp px-3 py-1.5 pl-8 rounded-sm text-xs text-text-main placeholder:text-text-sub focus:outline-none focus:border-primary"
+                />
+                <Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-text-sub" />
+              </div>
+            </div>
+
+            {/* Questions Grid */}
+            {filteredCompanyQuestions.length === 0 ? (
+              <div className="p-12 text-center border border-border-sharp rounded-sm bg-bg-surface/50 space-y-3">
+                <p className="font-sans text-sm text-text-main font-semibold">
+                  No {selectedCompanyTrack} questions match the selected filter combination.
+                </p>
+                <p className="font-sans text-xs text-text-dim max-w-md mx-auto">
+                  Try clearing the category, role, or difficulty filters to browse all available {allCompanyQuestions.length} {selectedCompanyTrack} preparation questions.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedCompanyCategory("all");
+                    setSelectedCompanyRole("all");
+                    setSelectedCompanyRound("all");
+                    setSelectedCompanyDifficulty("all");
+                    setCompanySearchQuery("");
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm bg-primary/10 border border-primary/30 text-primary font-mono text-xs uppercase font-semibold hover:bg-primary/20"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" /> Reset Filters
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {filteredCompanyQuestions.map((q) => {
+                  const isSolved = solvedIds.has(q.id);
+                  const isBookmarked = bookmarkedIds.has(q.id);
+                  const isCode = q.type === "CODE";
+
+                  return (
+                    <div
+                      key={q.id}
+                      className="p-5 rounded-sm bg-bg-surface border border-border-sharp hover:border-primary/40 transition-all flex flex-col justify-between space-y-4 group"
+                    >
+                      <div className="space-y-3">
+                        {/* Card Header Badges */}
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {/* Company Tag */}
+                            <span className="font-mono text-[10px] font-bold text-primary bg-primary/10 border border-primary/30 px-2 py-0.5 rounded-sm flex items-center gap-1">
+                              <Building2 className="h-2.5 w-2.5" /> {selectedCompanyTrack}
+                            </span>
+
+                            {/* Evidence Badge */}
+                            {q.evidenceType === "CANDIDATE_REPORTED" || q.evidenceType === "INTERVIEW_DEBRIEF" ? (
+                              <span className="font-mono text-[9px] text-cyan-400 bg-cyan-950/40 border border-cyan-800/40 px-1.5 py-0.5 rounded-sm font-semibold flex items-center gap-1">
+                                <Award className="h-2.5 w-2.5" /> Candidate-Reported
+                              </span>
+                            ) : q.evidenceType === "SYLLABUS_ALIGNED" || q.evidenceType === "OFFICIAL_SYLLABUS_PATTERN" ? (
+                              <span className="font-mono text-[9px] text-amber-300 bg-amber-950/40 border border-amber-800/40 px-1.5 py-0.5 rounded-sm font-semibold flex items-center gap-1">
+                                <FileText className="h-2.5 w-2.5" /> Official Syllabus
+                              </span>
+                            ) : (
+                              <span className="font-mono text-[9px] text-emerald-400 bg-emerald-950/40 border border-emerald-800/40 px-1.5 py-0.5 rounded-sm font-semibold flex items-center gap-1">
+                                <Sparkles className="h-2.5 w-2.5" /> SkillForge Practice
+                              </span>
+                            )}
+
+                            {/* Role Badge if available */}
+                            {q.role && (
+                              <span className="font-mono text-[9px] text-cyan-400 bg-cyan-950/30 border border-cyan-800/30 px-1.5 py-0.5 rounded-sm">
+                                {q.role}
+                              </span>
+                            )}
+
+                            {/* Round Badge if available */}
+                            {q.round && (
+                              <span className="font-mono text-[9px] text-amber-300 bg-amber-950/30 border border-amber-800/30 px-1.5 py-0.5 rounded-sm">
+                                {q.round}
+                              </span>
+                            )}
+
+                            {/* Interactive Code Tag */}
+                            {isCode && (
+                              <span className="font-mono text-[9px] text-purple-400 bg-purple-950/30 border border-purple-800/30 px-1.5 py-0.5 rounded-sm flex items-center gap-1">
+                                <Binary className="h-2.5 w-2.5" /> Code
+                              </span>
+                            )}
+                          </div>
+
+                          {/* Difficulty Badge */}
+                          <span className={`font-mono text-[9px] font-bold px-2 py-0.5 border rounded-sm uppercase tracking-wider ${getDifficultyBadge(q.difficulty)}`}>
+                            {q.difficulty}
+                          </span>
+                        </div>
+
+                        {/* Title and Excerpt */}
+                        <div>
+                          <h3 className="font-display text-sm font-bold text-text-main group-hover:text-primary transition-colors leading-snug">
+                            {q.title}
+                          </h3>
+                          <p className="font-sans text-xs text-text-sub line-clamp-2 leading-relaxed mt-1.5">
+                            {q.description}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Card Footer: Metadata & Actions */}
+                      <div className="pt-3 border-t border-border-sharp/40 flex items-center justify-between text-xs">
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono text-[10px] text-text-dim">
+                            {q.subtopic.replace(/-/g, " ")}
+                          </span>
+                          {q.year && (
+                            <span className="font-mono text-[9px] text-text-sub border border-border-sharp px-1 py-0.2 rounded-sm">
+                              {q.year}
+                            </span>
+                          )}
+                          {isSolved && (
+                            <span className="font-mono text-[10px] text-emerald-400 flex items-center gap-1">
+                              <Check className="h-3 w-3" /> Solved
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleToggleBookmark(q.id)}
+                            title={isBookmarked ? "Remove Bookmark" : "Bookmark Question"}
+                            className={`p-1.5 rounded-sm border transition-colors ${
+                              isBookmarked
+                                ? "border-amber-500/40 bg-amber-950/30 text-amber-400"
+                                : "border-border-sharp text-text-sub hover:text-text-main hover:bg-bg-elevated"
+                            }`}
+                          >
+                            <Bookmark className="h-3.5 w-3.5" />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => openQuestion(q)}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-sm bg-primary hover:bg-primary-dim text-bg-base font-sans text-xs font-bold uppercase tracking-wider transition-colors shadow-sm"
+                          >
+                            Practice <ArrowRight className="h-3 w-3" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        );
+      })()}
+
+      {/* TAB 7: GENERAL APTITUDE (INDEPENDENT OF COMPANY TRACKS) */}
+      {activeTab === "general-aptitude" && (
+        <GeneralAptitudeSection
+          questions={generalAptitudeQuestions}
+          solvedIds={solvedIds}
+          attemptHistory={attemptHistory}
+          onOpenQuestion={(q, mode, listContext) => openQuestion(q, mode, listContext)}
+          onStartTimedTest={(config) =>
+            setActiveMockTest({
+              isOpen: true,
+              title: config.title,
+              questions: config.questions,
+              durationMinutes: config.durationMinutes,
+              negativeMarking: config.negativeMarking,
+            })
+          }
+        />
+      )}
+
       {/* Interactive Practice Modal */}
       {activeQuestion && (
         <QuestionPracticeModal
           question={activeQuestion}
-          allQuestions={filteredQuestions}
+          allQuestions={activeModalQuestions || filteredQuestions}
           isSolved={solvedIds.has(activeQuestion.id)}
           isBookmarked={bookmarkedIds.has(activeQuestion.id)}
           onClose={handleCloseModal}
-          onSelectQuestion={(q) => openQuestion(q)}
+          onSelectQuestion={(q) => openQuestion(q, activePracticeMode, activeModalQuestions || undefined)}
           onSolveQuestion={handleSolveQuestion}
           onToggleBookmark={handleToggleBookmark}
           isGuestLimited={!isAuthenticated && guestAttemptsUsed >= GUEST_ATTEMPT_LIMIT}
           onSignInClick={handleInModalSignIn}
           guestAttemptsUsed={guestAttemptsUsed}
+          practiceMode={activePracticeMode}
         />
       )}
 
@@ -1513,11 +2158,34 @@ export default function PlacementViewClient({
           durationMinutes={activeMockTest.durationMinutes}
           negativeMarking={activeMockTest.negativeMarking}
           isAuthenticated={isAuthenticated}
+          onBatchPersisted={(payload) => {
+            if (payload.solvedQuestionIds) {
+              const nextSolved = new Set(solvedIds);
+              payload.solvedQuestionIds.forEach((id) => nextSolved.add(id));
+              setSolvedIds(nextSolved);
+            }
+            if (payload.updatedReadiness) {
+              setReadiness(payload.updatedReadiness);
+            }
+            if (payload.recordedAnswers.length > 0) {
+              const nowIso = new Date().toISOString();
+              setAttemptHistory((prev) => [
+                ...payload.recordedAnswers.map((a, idx) => ({
+                  id: `batch-${a.questionId}-${Date.now()}-${idx}`,
+                  questionId: a.questionId,
+                  selectedAnswer: a.selectedAnswerIndex,
+                  isCorrect: a.isCorrect,
+                  createdAt: nowIso,
+                })),
+                ...prev,
+              ].slice(0, 50));
+            }
+          }}
           onTestCompleted={(result) => {
-            // Update local readiness based on performance
+            // Update local readiness only if not already synced from server
             setReadiness((prev) => ({
               ...prev,
-              overall: Math.min(100, Math.max(prev.overall, Math.round(result.accuracy))),
+              overall: prev.overall > 0 ? prev.overall : Math.round(result.accuracy),
             }));
           }}
         />

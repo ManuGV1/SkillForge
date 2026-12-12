@@ -758,6 +758,17 @@ model PlacementQuestion {
   formulaOrTip String?  @map("formula_or_tip")
   hints        String[]
   isActive     Boolean  @default(true) @map("is_active")
+  role         String?  @map("role")
+  round        String?  @map("round")
+  year         Int?     @map("year")
+  sourceUrl    String?  @map("source_url")
+  evidenceType String?  @map("evidence_type")
+  isApproved   Boolean  @default(false) @map("is_approved")
+  isPractice   Boolean  @default(true) @map("is_practice")
+  sourcePdfName String? @map("source_pdf_name")
+  sourcePage   Int?     @map("source_page")
+  approvedBy   String?  @map("approved_by")
+  approvedAt   DateTime? @map("approved_at")
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
@@ -778,4 +789,77 @@ model PlacementAttempt {
   @@index([userId])
   @@index([questionId])
   @@map("placement_attempts")
+}
+
+// =====================================================
+// PLACEMENT RESEARCH & SCRAPING TOOL (Admin-Only Workflow)
+// =====================================================
+
+model PlacementResearchSource {
+  id           String   @id @default(uuid())
+  url          String   @unique
+  domain       String
+  title        String?
+  company      String   @default("TCS")
+  status       String   @default("PENDING") // PENDING, PROCESSING, COMPLETED, FAILED
+  itemCount    Int      @default(0) @map("item_count")
+  errorMessage String?  @map("error_message")
+  httpStatus   Int?     @map("http_status")
+  sourceType   String   @default("URL") @map("source_type")
+  pageCount    Int?     @map("page_count")
+  uploadedBy   String?  @map("uploaded_by")
+  extractedAt  DateTime? @map("extracted_at")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  items        PlacementResearchItem[]
+
+  @@map("placement_research_sources")
+}
+
+model PlacementResearchItem {
+  id                  String   @id @default(uuid())
+  sourceId            String?  @map("source_id")
+  source              PlacementResearchSource? @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  sourceUrl           String   @map("source_url")
+  pageTitle           String?  @map("page_title")
+  company             String   @default("TCS")
+  companyMatch        String   @default("CONFIDENT") @map("company_match") // EXACT, CONFIDENT, UNCERTAIN
+  isUncertain         Boolean  @default(false) @map("is_uncertain")
+  role                String?  // e.g. TCS Ninja, TCS Digital, TCS Prime
+  round               String?  // Cognitive, Coding, Technical, HR
+  year                Int?
+  evidenceType        String   @default("CANDIDATE_REPORTED") @map("evidence_type") // CANDIDATE_REPORTED, SYLLABUS_ALIGNED
+  categoryId          String   @map("category_id")
+  subtopic            String
+  title               String
+  description         String
+  difficulty          String   @default("MEDIUM")
+  type                String   @default("MCQ") // MCQ, CODE
+  options             String[]
+  correctAnswer       Int?     @map("correct_answer") // null if no supported answer found in source
+  hasVerifiedAnswer   Boolean  @default(false) @map("has_verified_answer")
+  explanation         String?
+  status              String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  isDuplicate         Boolean  @default(false) @map("is_duplicate")
+  duplicateOfTitle    String?  @map("duplicate_of_title")
+  duplicateOfId       String?  @map("duplicate_of_id")
+  similarityScore     Float?   @map("similarity_score")
+  rawSnippet          String?  @map("raw_snippet")
+  pageNumber          Int?     @map("page_number")
+  ocrConfidence       Float?   @map("ocr_confidence")
+  hasDiagram          Boolean  @default(false) @map("has_diagram")
+  needsManualReview   Boolean  @default(false) @map("needs_manual_review")
+  reviewNotes         String?  @map("review_notes")
+  publishedQuestionId  String?  @map("published_question_id")
+  reviewedBy          String?  @map("reviewed_by")
+  reviewedAt          DateTime? @map("reviewed_at")
+  rejectionReason     String?  @map("rejection_reason")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  @@index([status])
+  @@index([company])
+  @@index([categoryId])
+  @@map("placement_research_items")
 }

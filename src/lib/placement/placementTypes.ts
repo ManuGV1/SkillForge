@@ -3,7 +3,8 @@ export type PlacementCategoryKey =
   | "logical-reasoning"
   | "verbal-ability"
   | "dsa-coding"
-  | "technical-fundamentals";
+  | "technical-fundamentals"
+  | "hr-interview";
 
 export type QuestionDifficulty = "EASY" | "MEDIUM" | "HARD";
 export type QuestionType = "MCQ" | "CODE";
@@ -32,6 +33,22 @@ export interface PlacementQuestion {
   testCases?: DsaTestCase[];
   starterCode?: Record<string, string>;
   constraints?: string[];
+  // Company-Wise metadata fields
+  role?: string;
+  round?: string;
+  year?: number;
+  sourceUrl?: string;
+  evidenceType?:
+    | "SKILLFORGE_PRACTICE"
+    | "SYLLABUS_ALIGNED"
+    | "CANDIDATE_REPORTED"
+    | "PRACTICE_SAMPLE"
+    | "OFFICIAL_SYLLABUS_PATTERN"
+    | "INTERVIEW_DEBRIEF"
+    | string;
+  isApproved?: boolean;
+  isPractice?: boolean;
+  isActive?: boolean;
 }
 
 export interface MockTestQuestionState {
@@ -106,11 +123,32 @@ export interface UserPlacementProgress {
 export interface CompanyTrack {
   id: string;
   name: string;
+  canonicalName?: string;
   logo: string;
+  aliases?: string[];
   description: string;
   primaryCategories: PlacementCategoryKey[];
   averageAptitudeCutoff: string;
   hiringStages: string[];
   popularTopics: string[];
   questionCount: number;
+  roles?: string[];
+  rounds?: string[];
+  applicableCycle?: string;
+  sourceUrl?: string;
+}
+
+export type CompanyCategoryKey =
+  | "aptitude"
+  | "logical"
+  | "verbal"
+  | "dsa-coding"
+  | "technical"
+  | "hr";
+
+export interface CompanyCategoryMeta {
+  key: CompanyCategoryKey;
+  label: string;
+  categoryKey: PlacementCategoryKey;
+  description: string;
 }

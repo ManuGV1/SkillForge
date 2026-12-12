@@ -19,6 +19,7 @@ import {
   Check,
   X,
   AlertTriangle,
+  Compass,
 } from "lucide-react";
 import {
   PlacementQuestion,
@@ -26,6 +27,8 @@ import {
   QuestionDifficulty,
 } from "@/lib/placement/placementTypes";
 import { PLACEMENT_CATEGORIES } from "@/lib/placement/placementData";
+import AdminPdfImportPanel from "@/components/admin/AdminPdfImportPanel";
+import { FileUp } from "lucide-react";
 
 interface QuestionFormData {
   id?: string;
@@ -66,6 +69,7 @@ export default function AdminPlacementPage() {
   const [selectedDifficulty, setSelectedDifficulty] = useState("all");
 
   const [activeModal, setActiveModal] = useState<"create" | "edit" | "delete" | null>(null);
+  const [activeView, setActiveView] = useState<"bank" | "pdf-import">("bank");
   const [selectedQuestion, setSelectedQuestion] = useState<PlacementQuestion | null>(null);
   const [formData, setFormData] = useState<QuestionFormData>(defaultFormData);
   const [submitting, setSubmitting] = useState(false);
@@ -74,8 +78,8 @@ export default function AdminPlacementPage() {
     message: string;
   } | null>(null);
 
-  const isAdmin =
-    session?.user?.role === "ADMIN" || session?.user?.role === "SUPER_ADMIN";
+  const roleUpper = session?.user?.role?.toUpperCase();
+  const isAdmin = roleUpper === "ADMIN" || roleUpper === "SUPER_ADMIN";
 
   // Fetch placement questions
   const loadQuestions = async () => {
@@ -390,12 +394,20 @@ export default function AdminPlacementPage() {
             </div>
           </div>
 
-          <button
-            onClick={openCreateModal}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-sm bg-primary hover:bg-primary-dim text-bg-base font-sans text-xs font-bold uppercase tracking-wider transition-colors shadow-sm self-start md:self-auto"
-          >
-            <Plus className="w-4 h-4" /> Add Question
-          </button>
+          <div className="flex flex-wrap items-center gap-3 self-start md:self-auto">
+            <Link
+              href="/admin/placement/research"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-sm bg-primary/10 hover:bg-primary/20 border border-primary/40 text-primary font-sans text-xs font-bold uppercase tracking-wider transition-colors shadow-sm"
+            >
+              <Compass className="w-4 h-4 text-primary" /> TCS Research & Scraper
+            </Link>
+            <button
+              onClick={openCreateModal}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-sm bg-primary hover:bg-primary-dim text-bg-base font-sans text-xs font-bold uppercase tracking-wider transition-colors shadow-sm"
+            >
+              <Plus className="w-4 h-4" /> Add Question
+            </button>
+          </div>
         </div>
 
         {/* Notifications */}
@@ -424,6 +436,38 @@ export default function AdminPlacementPage() {
           </div>
         )}
 
+        {/* View Switcher: Live Question Bank vs PDF Import & OCR Review */}
+        <div className="flex border-b border-border-sharp space-x-2">
+          <button
+            type="button"
+            onClick={() => setActiveView("bank")}
+            className={`flex items-center gap-2 px-4 py-2.5 font-sans text-xs font-semibold uppercase tracking-wider border-b-2 transition-all -mb-[1px] ${
+              activeView === "bank"
+                ? "border-primary text-primary bg-primary/5"
+                : "border-transparent text-text-sub hover:text-text-main"
+            }`}
+          >
+            <BookOpenCheck className="h-4 w-4" />
+            Live Question Bank ({questions.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveView("pdf-import")}
+            className={`flex items-center gap-2 px-4 py-2.5 font-sans text-xs font-semibold uppercase tracking-wider border-b-2 transition-all -mb-[1px] ${
+              activeView === "pdf-import"
+                ? "border-primary text-primary bg-primary/5"
+                : "border-transparent text-text-sub hover:text-text-main"
+            }`}
+          >
+            <FileUp className="h-4 w-4 text-primary" />
+            PDF Question Paper Import &amp; OCR Review
+          </button>
+        </div>
+
+        {activeView === "pdf-import" ? (
+          <AdminPdfImportPanel onQuestionPublished={loadQuestions} />
+        ) : (
+          <>
         {/* Stats Strip */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           <div className="bg-bg-surface border border-border-sharp p-3 rounded-sm text-center">
@@ -866,6 +910,8 @@ export default function AdminPlacementPage() {
               </div>
             </div>
           </div>
+        )}
+          </>
         )}
       </div>
     </div>

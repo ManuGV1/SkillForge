@@ -2,7 +2,9 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { PLACEMENT_QUESTIONS } from "@/lib/placement/placementData";
+import { GENERAL_APTITUDE_QUESTIONS } from "@/lib/placement/generalAptitudeData";
 import { getPlacementQuestionById } from "@/lib/placement/placementDb";
+import { syncStudentReadinessScore } from "@/lib/analytics/studentAnalytics";
 
 /** Guest users may submit at most this many answers before being prompted to sign in. */
 const GUEST_ATTEMPT_LIMIT = 3;
@@ -53,7 +55,9 @@ export async function POST(req: Request) {
     const body = await req.json();
     const { questionId, selectedAnswerIndex } = body;
 
-    let question = PLACEMENT_QUESTIONS.find((q) => q.id === questionId);
+    let question =
+      PLACEMENT_QUESTIONS.find((q) => q.id === questionId) ||
+      GENERAL_APTITUDE_QUESTIONS.find((q) => q.id === questionId);
     if (!question) {
       const dbMatch = await getPlacementQuestionById(questionId);
       if (dbMatch) question = dbMatch;
@@ -95,76 +99,15 @@ export async function POST(req: Request) {
       }
 
       try {
-        const existingScore = await db.readinessScore.findFirst({
-          where: { userId },
-          orderBy: { updatedAt: "desc" },
-        });
-
-        const category = question.categoryId;
-        let deltaAptitude = 0;
-        let deltaDsa = 0;
-        let deltaCoreCs = 0;
-
-        if (isCorrect) {
-          if (
-            category === "quantitative-aptitude" ||
-            category === "logical-reasoning" ||
-            category === "verbal-ability"
-          ) {
-            deltaAptitude = 3;
-          } else if (category === "dsa-coding") {
-            deltaDsa = 3;
-          } else if (category === "technical-fundamentals") {
-            deltaCoreCs = 3;
-          }
-        }
-
-        if (existingScore) {
-          const newAptitude = Math.min(100, existingScore.aptitude + deltaAptitude);
-          const newDsa = Math.min(100, existingScore.dsa + deltaDsa);
-          const newCoreCs = Math.min(100, existingScore.coreCs + deltaCoreCs);
-
-          const updated = await db.readinessScore.update({
-            where: { id: existingScore.id },
-            data: {
-              aptitude: newAptitude,
-              dsa: newDsa,
-              coreCs: newCoreCs,
-            },
-          });
-
-          updatedReadiness = {
-            overall: Math.round(
-              (updated.aptitude + updated.dsa + updated.coreCs + updated.programming) / 4
-            ),
-            aptitude: updated.aptitude,
-            logical: updated.programming || 50,
-            verbal: 45,
-            dsa: updated.dsa,
-            coreCs: updated.coreCs,
-          };
-        } else {
-          const created = await db.readinessScore.create({
-            data: {
-              userId,
-              aptitude: 40 + deltaAptitude,
-              dsa: 50 + deltaDsa,
-              coreCs: 35 + deltaCoreCs,
-              programming: 45,
-            },
-          });
-
-          updatedReadiness = {
-            overall: Math.round(
-              (created.aptitude + created.dsa + created.coreCs + created.programming) / 4
-            ),
-            aptitude: created.aptitude,
-            logical: created.programming,
-            verbal: 45,
-            dsa: created.dsa,
-            coreCs: created.coreCs,
-          };
-        }
+        const synced = await syncStudentReadinessScore(userId);
+        updatedReadiness = {
+          overall: synced.readiness.overall,
+          aptitude: synced.readiness.aptitude,
+          logical: synced.readiness.logical,
+          verbal: synced.readiness.verbal,
+          dsa: synced.readiness.dsa,
+          coreCs: synced.readiness.coreCs,
+        };
       } catch (dbErr) {
         console.warn("Could not persist readiness score update:", dbErr);
       }

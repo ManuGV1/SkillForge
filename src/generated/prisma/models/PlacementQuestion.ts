@@ -28,10 +28,14 @@ export type AggregatePlacementQuestion = {
 
 export type PlacementQuestionAvgAggregateOutputType = {
   correctAnswer: number | null
+  year: number | null
+  sourcePage: number | null
 }
 
 export type PlacementQuestionSumAggregateOutputType = {
   correctAnswer: number | null
+  year: number | null
+  sourcePage: number | null
 }
 
 export type PlacementQuestionMinAggregateOutputType = {
@@ -46,6 +50,17 @@ export type PlacementQuestionMinAggregateOutputType = {
   explanation: string | null
   formulaOrTip: string | null
   isActive: boolean | null
+  role: string | null
+  round: string | null
+  year: number | null
+  sourceUrl: string | null
+  evidenceType: string | null
+  isApproved: boolean | null
+  isPractice: boolean | null
+  sourcePdfName: string | null
+  sourcePage: number | null
+  approvedBy: string | null
+  approvedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -62,6 +77,17 @@ export type PlacementQuestionMaxAggregateOutputType = {
   explanation: string | null
   formulaOrTip: string | null
   isActive: boolean | null
+  role: string | null
+  round: string | null
+  year: number | null
+  sourceUrl: string | null
+  evidenceType: string | null
+  isApproved: boolean | null
+  isPractice: boolean | null
+  sourcePdfName: string | null
+  sourcePage: number | null
+  approvedBy: string | null
+  approvedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -81,6 +107,17 @@ export type PlacementQuestionCountAggregateOutputType = {
   formulaOrTip: number
   hints: number
   isActive: number
+  role: number
+  round: number
+  year: number
+  sourceUrl: number
+  evidenceType: number
+  isApproved: number
+  isPractice: number
+  sourcePdfName: number
+  sourcePage: number
+  approvedBy: number
+  approvedAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -89,10 +126,14 @@ export type PlacementQuestionCountAggregateOutputType = {
 
 export type PlacementQuestionAvgAggregateInputType = {
   correctAnswer?: true
+  year?: true
+  sourcePage?: true
 }
 
 export type PlacementQuestionSumAggregateInputType = {
   correctAnswer?: true
+  year?: true
+  sourcePage?: true
 }
 
 export type PlacementQuestionMinAggregateInputType = {
@@ -107,6 +148,17 @@ export type PlacementQuestionMinAggregateInputType = {
   explanation?: true
   formulaOrTip?: true
   isActive?: true
+  role?: true
+  round?: true
+  year?: true
+  sourceUrl?: true
+  evidenceType?: true
+  isApproved?: true
+  isPractice?: true
+  sourcePdfName?: true
+  sourcePage?: true
+  approvedBy?: true
+  approvedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -123,6 +175,17 @@ export type PlacementQuestionMaxAggregateInputType = {
   explanation?: true
   formulaOrTip?: true
   isActive?: true
+  role?: true
+  round?: true
+  year?: true
+  sourceUrl?: true
+  evidenceType?: true
+  isApproved?: true
+  isPractice?: true
+  sourcePdfName?: true
+  sourcePage?: true
+  approvedBy?: true
+  approvedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -142,6 +205,17 @@ export type PlacementQuestionCountAggregateInputType = {
   formulaOrTip?: true
   hints?: true
   isActive?: true
+  role?: true
+  round?: true
+  year?: true
+  sourceUrl?: true
+  evidenceType?: true
+  isApproved?: true
+  isPractice?: true
+  sourcePdfName?: true
+  sourcePage?: true
+  approvedBy?: true
+  approvedAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -248,6 +322,17 @@ export type PlacementQuestionGroupByOutputType = {
   formulaOrTip: string | null
   hints: string[]
   isActive: boolean
+  role: string | null
+  round: string | null
+  year: number | null
+  sourceUrl: string | null
+  evidenceType: string | null
+  isApproved: boolean
+  isPractice: boolean
+  sourcePdfName: string | null
+  sourcePage: number | null
+  approvedBy: string | null
+  approvedAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: PlacementQuestionCountAggregateOutputType | null
@@ -290,6 +375,17 @@ export type PlacementQuestionWhereInput = {
   formulaOrTip?: Prisma.StringNullableFilter<"PlacementQuestion"> | string | null
   hints?: Prisma.StringNullableListFilter<"PlacementQuestion">
   isActive?: Prisma.BoolFilter<"PlacementQuestion"> | boolean
+  role?: Prisma.StringNullableFilter<"PlacementQuestion"> | string | null
+  round?: Prisma.StringNullableFilter<"PlacementQuestion"> | string | null
+  year?: Prisma.IntNullableFilter<"PlacementQuestion"> | number | null
+  sourceUrl?: Prisma.StringNullableFilter<"PlacementQuestion"> | string | null
+  evidenceType?: Prisma.StringNullableFilter<"PlacementQuestion"> | string | null
+  isApproved?: Prisma.BoolFilter<"PlacementQuestion"> | boolean
+  isPractice?: Prisma.BoolFilter<"PlacementQuestion"> | boolean
+  sourcePdfName?: Prisma.StringNullableFilter<"PlacementQuestion"> | string | null
+  sourcePage?: Prisma.IntNullableFilter<"PlacementQuestion"> | number | null
+  approvedBy?: Prisma.StringNullableFilter<"PlacementQuestion"> | string | null
+  approvedAt?: Prisma.DateTimeNullableFilter<"PlacementQuestion"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"PlacementQuestion"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PlacementQuestion"> | Date | string
 }
@@ -309,6 +405,17 @@ export type PlacementQuestionOrderByWithRelationInput = {
   formulaOrTip?: Prisma.SortOrderInput | Prisma.SortOrder
   hints?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  role?: Prisma.SortOrderInput | Prisma.SortOrder
+  round?: Prisma.SortOrderInput | Prisma.SortOrder
+  year?: Prisma.SortOrderInput | Prisma.SortOrder
+  sourceUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  evidenceType?: Prisma.SortOrderInput | Prisma.SortOrder
+  isApproved?: Prisma.SortOrder
+  isPractice?: Prisma.SortOrder
+  sourcePdfName?: Prisma.SortOrderInput | Prisma.SortOrder
+  sourcePage?: Prisma.SortOrderInput | Prisma.SortOrder
+  approvedBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  approvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -331,6 +438,17 @@ export type PlacementQuestionWhereUniqueInput = Prisma.AtLeast<{
   formulaOrTip?: Prisma.StringNullableFilter<"PlacementQuestion"> | string | null
   hints?: Prisma.StringNullableListFilter<"PlacementQuestion">
   isActive?: Prisma.BoolFilter<"PlacementQuestion"> | boolean
+  role?: Prisma.StringNullableFilter<"PlacementQuestion"> | string | null
+  round?: Prisma.StringNullableFilter<"PlacementQuestion"> | string | null
+  year?: Prisma.IntNullableFilter<"PlacementQuestion"> | number | null
+  sourceUrl?: Prisma.StringNullableFilter<"PlacementQuestion"> | string | null
+  evidenceType?: Prisma.StringNullableFilter<"PlacementQuestion"> | string | null
+  isApproved?: Prisma.BoolFilter<"PlacementQuestion"> | boolean
+  isPractice?: Prisma.BoolFilter<"PlacementQuestion"> | boolean
+  sourcePdfName?: Prisma.StringNullableFilter<"PlacementQuestion"> | string | null
+  sourcePage?: Prisma.IntNullableFilter<"PlacementQuestion"> | number | null
+  approvedBy?: Prisma.StringNullableFilter<"PlacementQuestion"> | string | null
+  approvedAt?: Prisma.DateTimeNullableFilter<"PlacementQuestion"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"PlacementQuestion"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PlacementQuestion"> | Date | string
 }, "id">
@@ -350,6 +468,17 @@ export type PlacementQuestionOrderByWithAggregationInput = {
   formulaOrTip?: Prisma.SortOrderInput | Prisma.SortOrder
   hints?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  role?: Prisma.SortOrderInput | Prisma.SortOrder
+  round?: Prisma.SortOrderInput | Prisma.SortOrder
+  year?: Prisma.SortOrderInput | Prisma.SortOrder
+  sourceUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  evidenceType?: Prisma.SortOrderInput | Prisma.SortOrder
+  isApproved?: Prisma.SortOrder
+  isPractice?: Prisma.SortOrder
+  sourcePdfName?: Prisma.SortOrderInput | Prisma.SortOrder
+  sourcePage?: Prisma.SortOrderInput | Prisma.SortOrder
+  approvedBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  approvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.PlacementQuestionCountOrderByAggregateInput
@@ -377,6 +506,17 @@ export type PlacementQuestionScalarWhereWithAggregatesInput = {
   formulaOrTip?: Prisma.StringNullableWithAggregatesFilter<"PlacementQuestion"> | string | null
   hints?: Prisma.StringNullableListFilter<"PlacementQuestion">
   isActive?: Prisma.BoolWithAggregatesFilter<"PlacementQuestion"> | boolean
+  role?: Prisma.StringNullableWithAggregatesFilter<"PlacementQuestion"> | string | null
+  round?: Prisma.StringNullableWithAggregatesFilter<"PlacementQuestion"> | string | null
+  year?: Prisma.IntNullableWithAggregatesFilter<"PlacementQuestion"> | number | null
+  sourceUrl?: Prisma.StringNullableWithAggregatesFilter<"PlacementQuestion"> | string | null
+  evidenceType?: Prisma.StringNullableWithAggregatesFilter<"PlacementQuestion"> | string | null
+  isApproved?: Prisma.BoolWithAggregatesFilter<"PlacementQuestion"> | boolean
+  isPractice?: Prisma.BoolWithAggregatesFilter<"PlacementQuestion"> | boolean
+  sourcePdfName?: Prisma.StringNullableWithAggregatesFilter<"PlacementQuestion"> | string | null
+  sourcePage?: Prisma.IntNullableWithAggregatesFilter<"PlacementQuestion"> | number | null
+  approvedBy?: Prisma.StringNullableWithAggregatesFilter<"PlacementQuestion"> | string | null
+  approvedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"PlacementQuestion"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"PlacementQuestion"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"PlacementQuestion"> | Date | string
 }
@@ -396,6 +536,17 @@ export type PlacementQuestionCreateInput = {
   formulaOrTip?: string | null
   hints?: Prisma.PlacementQuestionCreatehintsInput | string[]
   isActive?: boolean
+  role?: string | null
+  round?: string | null
+  year?: number | null
+  sourceUrl?: string | null
+  evidenceType?: string | null
+  isApproved?: boolean
+  isPractice?: boolean
+  sourcePdfName?: string | null
+  sourcePage?: number | null
+  approvedBy?: string | null
+  approvedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -415,6 +566,17 @@ export type PlacementQuestionUncheckedCreateInput = {
   formulaOrTip?: string | null
   hints?: Prisma.PlacementQuestionCreatehintsInput | string[]
   isActive?: boolean
+  role?: string | null
+  round?: string | null
+  year?: number | null
+  sourceUrl?: string | null
+  evidenceType?: string | null
+  isApproved?: boolean
+  isPractice?: boolean
+  sourcePdfName?: string | null
+  sourcePage?: number | null
+  approvedBy?: string | null
+  approvedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -434,6 +596,17 @@ export type PlacementQuestionUpdateInput = {
   formulaOrTip?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hints?: Prisma.PlacementQuestionUpdatehintsInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  round?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sourceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evidenceType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isApproved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPractice?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sourcePdfName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourcePage?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -453,6 +626,17 @@ export type PlacementQuestionUncheckedUpdateInput = {
   formulaOrTip?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hints?: Prisma.PlacementQuestionUpdatehintsInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  round?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sourceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evidenceType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isApproved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPractice?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sourcePdfName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourcePage?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -472,6 +656,17 @@ export type PlacementQuestionCreateManyInput = {
   formulaOrTip?: string | null
   hints?: Prisma.PlacementQuestionCreatehintsInput | string[]
   isActive?: boolean
+  role?: string | null
+  round?: string | null
+  year?: number | null
+  sourceUrl?: string | null
+  evidenceType?: string | null
+  isApproved?: boolean
+  isPractice?: boolean
+  sourcePdfName?: string | null
+  sourcePage?: number | null
+  approvedBy?: string | null
+  approvedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -491,6 +686,17 @@ export type PlacementQuestionUpdateManyMutationInput = {
   formulaOrTip?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hints?: Prisma.PlacementQuestionUpdatehintsInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  round?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sourceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evidenceType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isApproved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPractice?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sourcePdfName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourcePage?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -510,6 +716,17 @@ export type PlacementQuestionUncheckedUpdateManyInput = {
   formulaOrTip?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   hints?: Prisma.PlacementQuestionUpdatehintsInput | string[]
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  role?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  round?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  year?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sourceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  evidenceType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isApproved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPractice?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sourcePdfName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourcePage?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  approvedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -537,12 +754,25 @@ export type PlacementQuestionCountOrderByAggregateInput = {
   formulaOrTip?: Prisma.SortOrder
   hints?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  role?: Prisma.SortOrder
+  round?: Prisma.SortOrder
+  year?: Prisma.SortOrder
+  sourceUrl?: Prisma.SortOrder
+  evidenceType?: Prisma.SortOrder
+  isApproved?: Prisma.SortOrder
+  isPractice?: Prisma.SortOrder
+  sourcePdfName?: Prisma.SortOrder
+  sourcePage?: Prisma.SortOrder
+  approvedBy?: Prisma.SortOrder
+  approvedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type PlacementQuestionAvgOrderByAggregateInput = {
   correctAnswer?: Prisma.SortOrder
+  year?: Prisma.SortOrder
+  sourcePage?: Prisma.SortOrder
 }
 
 export type PlacementQuestionMaxOrderByAggregateInput = {
@@ -557,6 +787,17 @@ export type PlacementQuestionMaxOrderByAggregateInput = {
   explanation?: Prisma.SortOrder
   formulaOrTip?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  role?: Prisma.SortOrder
+  round?: Prisma.SortOrder
+  year?: Prisma.SortOrder
+  sourceUrl?: Prisma.SortOrder
+  evidenceType?: Prisma.SortOrder
+  isApproved?: Prisma.SortOrder
+  isPractice?: Prisma.SortOrder
+  sourcePdfName?: Prisma.SortOrder
+  sourcePage?: Prisma.SortOrder
+  approvedBy?: Prisma.SortOrder
+  approvedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -573,12 +814,25 @@ export type PlacementQuestionMinOrderByAggregateInput = {
   explanation?: Prisma.SortOrder
   formulaOrTip?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  role?: Prisma.SortOrder
+  round?: Prisma.SortOrder
+  year?: Prisma.SortOrder
+  sourceUrl?: Prisma.SortOrder
+  evidenceType?: Prisma.SortOrder
+  isApproved?: Prisma.SortOrder
+  isPractice?: Prisma.SortOrder
+  sourcePdfName?: Prisma.SortOrder
+  sourcePage?: Prisma.SortOrder
+  approvedBy?: Prisma.SortOrder
+  approvedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type PlacementQuestionSumOrderByAggregateInput = {
   correctAnswer?: Prisma.SortOrder
+  year?: Prisma.SortOrder
+  sourcePage?: Prisma.SortOrder
 }
 
 export type PlacementQuestionCreateoptionsInput = {
@@ -625,6 +879,17 @@ export type PlacementQuestionSelect<ExtArgs extends runtime.Types.Extensions.Int
   formulaOrTip?: boolean
   hints?: boolean
   isActive?: boolean
+  role?: boolean
+  round?: boolean
+  year?: boolean
+  sourceUrl?: boolean
+  evidenceType?: boolean
+  isApproved?: boolean
+  isPractice?: boolean
+  sourcePdfName?: boolean
+  sourcePage?: boolean
+  approvedBy?: boolean
+  approvedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["placementQuestion"]>
@@ -644,6 +909,17 @@ export type PlacementQuestionSelectCreateManyAndReturn<ExtArgs extends runtime.T
   formulaOrTip?: boolean
   hints?: boolean
   isActive?: boolean
+  role?: boolean
+  round?: boolean
+  year?: boolean
+  sourceUrl?: boolean
+  evidenceType?: boolean
+  isApproved?: boolean
+  isPractice?: boolean
+  sourcePdfName?: boolean
+  sourcePage?: boolean
+  approvedBy?: boolean
+  approvedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["placementQuestion"]>
@@ -663,6 +939,17 @@ export type PlacementQuestionSelectUpdateManyAndReturn<ExtArgs extends runtime.T
   formulaOrTip?: boolean
   hints?: boolean
   isActive?: boolean
+  role?: boolean
+  round?: boolean
+  year?: boolean
+  sourceUrl?: boolean
+  evidenceType?: boolean
+  isApproved?: boolean
+  isPractice?: boolean
+  sourcePdfName?: boolean
+  sourcePage?: boolean
+  approvedBy?: boolean
+  approvedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["placementQuestion"]>
@@ -682,11 +969,22 @@ export type PlacementQuestionSelectScalar = {
   formulaOrTip?: boolean
   hints?: boolean
   isActive?: boolean
+  role?: boolean
+  round?: boolean
+  year?: boolean
+  sourceUrl?: boolean
+  evidenceType?: boolean
+  isApproved?: boolean
+  isPractice?: boolean
+  sourcePdfName?: boolean
+  sourcePage?: boolean
+  approvedBy?: boolean
+  approvedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type PlacementQuestionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "categoryId" | "subtopic" | "title" | "description" | "difficulty" | "type" | "options" | "correctAnswer" | "explanation" | "companies" | "formulaOrTip" | "hints" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["placementQuestion"]>
+export type PlacementQuestionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "categoryId" | "subtopic" | "title" | "description" | "difficulty" | "type" | "options" | "correctAnswer" | "explanation" | "companies" | "formulaOrTip" | "hints" | "isActive" | "role" | "round" | "year" | "sourceUrl" | "evidenceType" | "isApproved" | "isPractice" | "sourcePdfName" | "sourcePage" | "approvedBy" | "approvedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["placementQuestion"]>
 
 export type $PlacementQuestionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "PlacementQuestion"
@@ -706,6 +1004,17 @@ export type $PlacementQuestionPayload<ExtArgs extends runtime.Types.Extensions.I
     formulaOrTip: string | null
     hints: string[]
     isActive: boolean
+    role: string | null
+    round: string | null
+    year: number | null
+    sourceUrl: string | null
+    evidenceType: string | null
+    isApproved: boolean
+    isPractice: boolean
+    sourcePdfName: string | null
+    sourcePage: number | null
+    approvedBy: string | null
+    approvedAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["placementQuestion"]>
@@ -1145,6 +1454,17 @@ export interface PlacementQuestionFieldRefs {
   readonly formulaOrTip: Prisma.FieldRef<"PlacementQuestion", 'String'>
   readonly hints: Prisma.FieldRef<"PlacementQuestion", 'String[]'>
   readonly isActive: Prisma.FieldRef<"PlacementQuestion", 'Boolean'>
+  readonly role: Prisma.FieldRef<"PlacementQuestion", 'String'>
+  readonly round: Prisma.FieldRef<"PlacementQuestion", 'String'>
+  readonly year: Prisma.FieldRef<"PlacementQuestion", 'Int'>
+  readonly sourceUrl: Prisma.FieldRef<"PlacementQuestion", 'String'>
+  readonly evidenceType: Prisma.FieldRef<"PlacementQuestion", 'String'>
+  readonly isApproved: Prisma.FieldRef<"PlacementQuestion", 'Boolean'>
+  readonly isPractice: Prisma.FieldRef<"PlacementQuestion", 'Boolean'>
+  readonly sourcePdfName: Prisma.FieldRef<"PlacementQuestion", 'String'>
+  readonly sourcePage: Prisma.FieldRef<"PlacementQuestion", 'Int'>
+  readonly approvedBy: Prisma.FieldRef<"PlacementQuestion", 'String'>
+  readonly approvedAt: Prisma.FieldRef<"PlacementQuestion", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"PlacementQuestion", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"PlacementQuestion", 'DateTime'>
 }

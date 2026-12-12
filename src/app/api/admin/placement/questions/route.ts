@@ -13,6 +13,7 @@ const questionSchema = z.object({
     "verbal-ability",
     "dsa-coding",
     "technical-fundamentals",
+    "hr-interview",
   ]),
   subtopic: z.string().min(2, "Subtopic is required"),
   title: z.string().min(3, "Title must be at least 3 characters"),
@@ -25,6 +26,13 @@ const questionSchema = z.object({
   companies: z.array(z.string()).default([]),
   formulaOrTip: z.string().optional().nullable(),
   hints: z.array(z.string()).optional().default([]),
+  role: z.string().optional().nullable(),
+  round: z.string().optional().nullable(),
+  year: z.number().int().optional().nullable(),
+  sourceUrl: z.string().optional().nullable(),
+  evidenceType: z.string().optional().nullable(),
+  isApproved: z.boolean().optional().default(false),
+  isPractice: z.boolean().optional().default(true),
 });
 
 /**
@@ -144,6 +152,13 @@ export async function POST(req: Request) {
         formulaOrTip: data.formulaOrTip?.trim() || null,
         hints: data.hints || [],
         isActive: true,
+        role: data.role?.trim() || null,
+        round: data.round?.trim() || null,
+        year: data.year ?? null,
+        sourceUrl: data.sourceUrl?.trim() || null,
+        evidenceType: data.evidenceType?.trim() || null,
+        isApproved: data.isApproved ?? false,
+        isPractice: data.isPractice ?? true,
       },
     });
 

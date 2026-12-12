@@ -12,6 +12,7 @@ const updateQuestionSchema = z.object({
       "verbal-ability",
       "dsa-coding",
       "technical-fundamentals",
+      "hr-interview",
     ])
     .optional(),
   subtopic: z.string().min(2).optional(),
@@ -26,6 +27,13 @@ const updateQuestionSchema = z.object({
   formulaOrTip: z.string().optional().nullable(),
   hints: z.array(z.string()).optional(),
   isActive: z.boolean().optional(),
+  role: z.string().optional().nullable(),
+  round: z.string().optional().nullable(),
+  year: z.number().int().optional().nullable(),
+  sourceUrl: z.string().optional().nullable(),
+  evidenceType: z.string().optional().nullable(),
+  isApproved: z.boolean().optional(),
+  isPractice: z.boolean().optional(),
 });
 
 interface RouteParams {
@@ -168,6 +176,13 @@ export async function PUT(req: Request, { params }: RouteParams) {
             : existing.formulaOrTip ?? null,
         hints: data.hints ?? existing.hints ?? [],
         isActive: data.isActive ?? true,
+        role: data.role !== undefined ? data.role?.trim() || null : (existing as any).role ?? null,
+        round: data.round !== undefined ? data.round?.trim() || null : (existing as any).round ?? null,
+        year: data.year !== undefined ? data.year ?? null : (existing as any).year ?? null,
+        sourceUrl: data.sourceUrl !== undefined ? data.sourceUrl?.trim() || null : (existing as any).sourceUrl ?? null,
+        evidenceType: data.evidenceType !== undefined ? data.evidenceType?.trim() || null : (existing as any).evidenceType ?? null,
+        isApproved: data.isApproved ?? (existing as any).isApproved ?? true,
+        isPractice: data.isPractice ?? (existing as any).isPractice ?? true,
       },
       update: {
         ...(data.categoryId && { categoryId: data.categoryId }),
@@ -185,6 +200,13 @@ export async function PUT(req: Request, { params }: RouteParams) {
         }),
         ...(data.hints && { hints: data.hints }),
         ...(data.isActive !== undefined && { isActive: data.isActive }),
+        ...(data.role !== undefined && { role: data.role?.trim() || null }),
+        ...(data.round !== undefined && { round: data.round?.trim() || null }),
+        ...(data.year !== undefined && { year: data.year ?? null }),
+        ...(data.sourceUrl !== undefined && { sourceUrl: data.sourceUrl?.trim() || null }),
+        ...(data.evidenceType !== undefined && { evidenceType: data.evidenceType?.trim() || null }),
+        ...(data.isApproved !== undefined && { isApproved: data.isApproved }),
+        ...(data.isPractice !== undefined && { isPractice: data.isPractice }),
       },
     });
 
