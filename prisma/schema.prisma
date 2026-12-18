@@ -50,6 +50,7 @@ model User {
   pageVisits         PageVisit[]
   resumes            Resume[]
   placementAttempts  PlacementAttempt[]
+  interviewSessions  InterviewSession[]
   createdAt          DateTime            @default(now()) @map("created_at")
   updatedAt          DateTime            @updatedAt @map("updated_at")
 
@@ -862,4 +863,71 @@ model PlacementResearchItem {
   @@index([company])
   @@index([categoryId])
   @@map("placement_research_items")
+}
+
+// =====================================================
+// SHARED RAG KNOWLEDGE BASE (pgvector + Grounded Retrieval)
+// =====================================================
+
+model RagDocument {
+  id            String     @id @default(uuid())
+  sourceKey     String     @unique @map("source_key")
+  sourceType    String     @map("source_type") // COMPANY_PROFILE, APPROVED_QUESTION, APPROVED_PDF, CUSTOM
+  title         String
+  company       String?
+  sourceUrl     String?    @map("source_url")
+  sourcePdfName String?    @map("source_pdf_name")
+  pageNumber    Int?       @map("page_number")
+  isApproved    Boolean    @default(true) @map("is_approved")
+  metadataJson  String?    @map("metadata_json")
+  chunks        RagChunk[]
+  createdAt     DateTime   @default(now()) @map("created_at")
+  updatedAt     DateTime   @updatedAt @map("updated_at")
+
+  @@index([company])
+  @@index([sourceType])
+  @@index([isApproved])
+  @@map("rag_documents")
+}
+
+model RagChunk {
+  id             String                         @id @default(uuid())
+  documentId     String                         @map("document_id")
+  document       RagDocument                    @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  chunkIndex     Int                            @map("chunk_index")
+  content        String
+  company        String?
+  pageNumber     Int?                           @map("page_number")
+  tokenCount     Int                            @default(0) @map("token_count")
+  embeddingModel String?                        @map("embedding_model")
+  embedding      Unsupported("vector(768)")?
+  createdAt      DateTime                       @default(now()) @map("created_at")
+
+  @@index([documentId])
+  @@index([company])
+  @@map("rag_chunks")
+}
+
+model InterviewSession {
+  id                 String    @id @default(uuid())
+  userId             String    @map("user_id")
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  interviewType      String    @map("interview_type")
+  company            String?
+  jobRole            String    @map("job_role")
+  difficulty         String
+  durationMinutes    Int       @map("duration_minutes")
+  status             String    @default("ACTIVE")
+  resumeSnapshotJson String?   @map("resume_snapshot_json")
+  messagesJson       String    @default("[]") @map("messages_json")
+  evaluationJson     String?   @map("evaluation_json")
+  questionCount      Int       @default(0) @map("question_count")
+  maxQuestions       Int       @default(6) @map("max_questions")
+  startedAt          DateTime  @default(now()) @map("started_at")
+  endedAt            DateTime? @map("ended_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  @@index([userId])
+  @@index([status])
+  @@map("interview_sessions")
 }

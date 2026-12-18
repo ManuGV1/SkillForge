@@ -16,6 +16,7 @@ import {
   CheckCircle2,
   Code2,
   ArrowUpRight,
+  Video,
 } from "lucide-react";
 import { getStudentAnalytics } from "@/lib/analytics/studentAnalytics";
 
@@ -395,6 +396,166 @@ export default async function DashboardPage() {
                 <span className="font-mono text-[10px] text-text-dim block">
                   {analytics.roadmap.topicsCompleted}/{analytics.roadmap.topicsTotal} topics
                 </span>
+              </div>
+            </div>
+
+            {/* Resume Assessment & AI Interview Unified Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Link
+                href="/resume"
+                className="p-3.5 rounded-sm bg-bg-base border border-border-sharp hover:border-primary/50 transition-colors space-y-2 group"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[9px] text-text-sub uppercase tracking-wider flex items-center gap-1.5">
+                    <FileText className="h-3 w-3 text-primary" /> Resume Skill Assessment
+                  </span>
+                  <ArrowUpRight className="h-3 w-3 text-text-sub group-hover:text-primary" />
+                </div>
+                <div className="flex items-baseline justify-between gap-2">
+                  <p className="font-display text-xl font-black text-text-main">
+                    {analytics.resumeAssessment.latestScore !== null
+                      ? `${analytics.resumeAssessment.latestScore}%`
+                      : "—"}
+                  </p>
+                  <span className="font-mono text-[10px] text-text-dim">
+                    {analytics.resumeAssessment.attemptsCount > 0
+                      ? `Avg ${analytics.resumeAssessment.averageScore}% · ${analytics.resumeAssessment.attemptsCount} check${analytics.resumeAssessment.attemptsCount === 1 ? "" : "s"}`
+                      : "No assessments yet"}
+                  </span>
+                </div>
+              </Link>
+
+              <Link
+                href="/interview"
+                className="p-3.5 rounded-sm bg-bg-base border border-border-sharp hover:border-primary/50 transition-colors space-y-2 group"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[9px] text-text-sub uppercase tracking-wider flex items-center gap-1.5">
+                    <Video className="h-3 w-3 text-primary" /> AI Mock Interview
+                  </span>
+                  <ArrowUpRight className="h-3 w-3 text-text-sub group-hover:text-primary" />
+                </div>
+                <div className="flex items-baseline justify-between gap-2">
+                  <p className="font-display text-xl font-black text-text-main">
+                    {analytics.interview.latestScore !== null
+                      ? `${analytics.interview.latestScore}%`
+                      : "—"}
+                  </p>
+                  <span className="font-mono text-[10px] text-text-dim">
+                    {analytics.interview.evaluatedSessions > 0
+                      ? `Avg ${analytics.interview.averageScore}% · ${analytics.interview.evaluatedSessions} evaluated`
+                      : analytics.interview.totalSessions > 0
+                        ? `${analytics.interview.totalSessions} session${analytics.interview.totalSessions === 1 ? "" : "s"} in progress`
+                        : "No interviews yet"}
+                  </span>
+                </div>
+              </Link>
+            </div>
+
+            {/* Improvement Trends */}
+            <div className="space-y-2.5">
+              <span className="font-mono text-[10px] text-text-sub uppercase tracking-wider block">
+                Improvement Trends
+              </span>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="p-3 rounded-sm bg-bg-base border border-border-sharp/80 space-y-1">
+                  <span className="font-mono text-[9px] text-text-sub uppercase tracking-wider block">
+                    Aptitude &amp; Placement
+                  </span>
+                  <div className="flex items-center justify-between">
+                    <span className="font-display text-sm font-bold text-text-main">
+                      {analytics.trends.placement.recentAccuracy !== null
+                        ? `${analytics.trends.placement.recentAccuracy}%`
+                        : "—"}
+                    </span>
+                    <span
+                      className={`font-mono text-[10px] font-bold ${
+                        analytics.trends.placement.delta === null
+                          ? "text-text-dim"
+                          : analytics.trends.placement.delta >= 0
+                            ? "text-emerald-400"
+                            : "text-amber-400"
+                      }`}
+                    >
+                      {analytics.trends.placement.delta !== null
+                        ? `${analytics.trends.placement.delta >= 0 ? "+" : ""}${analytics.trends.placement.delta}%`
+                        : analytics.trends.placement.sampleSize > 0
+                          ? "Baseline"
+                          : "No data"}
+                    </span>
+                  </div>
+                  <span className="font-mono text-[10px] text-text-dim block">
+                    {analytics.trends.placement.sampleSize >= 4
+                      ? `Recent vs earlier (${analytics.trends.placement.sampleSize} tries)`
+                      : "Need 4+ attempts for trend"}
+                  </span>
+                </div>
+
+                <div className="p-3 rounded-sm bg-bg-base border border-border-sharp/80 space-y-1">
+                  <span className="font-mono text-[9px] text-text-sub uppercase tracking-wider block">
+                    Resume Assessment
+                  </span>
+                  <div className="flex items-center justify-between">
+                    <span className="font-display text-sm font-bold text-text-main">
+                      {analytics.trends.resumeAssessment.latestScore !== null
+                        ? `${analytics.trends.resumeAssessment.latestScore}%`
+                        : "—"}
+                    </span>
+                    <span
+                      className={`font-mono text-[10px] font-bold ${
+                        analytics.trends.resumeAssessment.delta === null
+                          ? "text-text-dim"
+                          : analytics.trends.resumeAssessment.delta >= 0
+                            ? "text-emerald-400"
+                            : "text-amber-400"
+                      }`}
+                    >
+                      {analytics.trends.resumeAssessment.delta !== null
+                        ? `${analytics.trends.resumeAssessment.delta >= 0 ? "+" : ""}${analytics.trends.resumeAssessment.delta}%`
+                        : analytics.trends.resumeAssessment.attemptsCount > 0
+                          ? "Baseline"
+                          : "No data"}
+                    </span>
+                  </div>
+                  <span className="font-mono text-[10px] text-text-dim block">
+                    {analytics.trends.resumeAssessment.attemptsCount >= 2
+                      ? `Latest vs previous (${analytics.trends.resumeAssessment.attemptsCount} checks)`
+                      : "Need 2+ checks for trend"}
+                  </span>
+                </div>
+
+                <div className="p-3 rounded-sm bg-bg-base border border-border-sharp/80 space-y-1">
+                  <span className="font-mono text-[9px] text-text-sub uppercase tracking-wider block">
+                    AI Interview
+                  </span>
+                  <div className="flex items-center justify-between">
+                    <span className="font-display text-sm font-bold text-text-main">
+                      {analytics.trends.interview.latestScore !== null
+                        ? `${analytics.trends.interview.latestScore}%`
+                        : "—"}
+                    </span>
+                    <span
+                      className={`font-mono text-[10px] font-bold ${
+                        analytics.trends.interview.delta === null
+                          ? "text-text-dim"
+                          : analytics.trends.interview.delta >= 0
+                            ? "text-emerald-400"
+                            : "text-amber-400"
+                      }`}
+                    >
+                      {analytics.trends.interview.delta !== null
+                        ? `${analytics.trends.interview.delta >= 0 ? "+" : ""}${analytics.trends.interview.delta}%`
+                        : analytics.trends.interview.evaluatedCount > 0
+                          ? "Baseline"
+                          : "No data"}
+                    </span>
+                  </div>
+                  <span className="font-mono text-[10px] text-text-dim block">
+                    {analytics.trends.interview.evaluatedCount >= 2
+                      ? `Latest vs previous (${analytics.trends.interview.evaluatedCount} runs)`
+                      : "Need 2+ interviews for trend"}
+                  </span>
+                </div>
               </div>
             </div>
 

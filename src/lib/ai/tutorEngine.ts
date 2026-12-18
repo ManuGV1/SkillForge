@@ -1,4 +1,11 @@
 import { UserTutorContext } from "./tutorContext";
+import {
+  retrieveGroundedContext,
+  type RagSourceReference,
+  type RetrievedChunk,
+} from "./ragPipeline";
+import { generateAiText, type AiProviderName } from "./aiProvider";
+import { COMPANY_PROFILES } from "@/lib/placement/companyProfiles";
 
 export interface Message {
   role: "user" | "assistant" | "system";
@@ -9,10 +16,90 @@ export interface TutorResponse {
   message: string;
   suggestions: string[];
   agentActions?: Array<{ action: string; payload: Record<string, unknown> }>;
+  sources?: RagSourceReference[];
+  evidenceAvailable?: boolean;
+  ragMode?: "CLOUDFLARE_RAG" | "GEMINI_RAG" | "NO_EVIDENCE" | "FALLBACK";
+  provider?: AiProviderName;
+  model?: string;
+}
+
+function detectSingleCompanyInQuery(query: string): string | undefined {
+  const lower = query.toLowerCase();
+  const matched = COMPANY_PROFILES.filter((p) => {
+    const keyLower = p.key.toLowerCase();
+    const escaped = keyLower.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(`\\b${escaped}\\b`, "i").test(lower);
+  });
+  return matched.length === 1 ? matched[0].key : undefined;
+}
+
+function hasUnmatchedCompanyEntity(query: string, chunks: RetrievedChunk[]): boolean {
+  const match = query.match(
+    /\b(?:for|at|about)\s+([A-Z][A-Za-z0-9]{2,})(?:\s+(?:Corp|Corporation|Inc|Ltd|Limited|Technologies|Solutions|Systems|Pvt))?\b/
+  );
+  if (!match) return false;
+
+  const candidate = match[1].trim();
+  const ignoreCommon = new Set([
+    "Software", "Engineer", "Coding", "Technical", "Aptitude", "Placement",
+    "Interview", "Resume", "General", "Java", "Python", "Data", "System",
+  ]);
+  if (ignoreCommon.has(candidate)) return false;
+
+  const knownMatch = COMPANY_PROFILES.some(
+    (p) =>
+      p.key.toLowerCase() === candidate.toLowerCase() ||
+      p.officialName.toLowerCase().includes(candidate.toLowerCase())
+  );
+  if (knownMatch) return false;
+
+  const candLower = candidate.toLowerCase();
+  return !chunks.some((c) =>
+    `${c.title} ${c.company ?? ""} ${c.content}`.toLowerCase().includes(candLower)
+  );
+}
+
+function formatChunkMeta(chunk: RetrievedChunk): string {
+  return [
+    chunk.company ? `Company: ${chunk.company}` : null,
+    chunk.sourcePdfName ? `PDF: ${chunk.sourcePdfName}` : null,
+    chunk.pageNumber ? `Page: ${chunk.pageNumber}` : null,
+    chunk.sourceUrl ? `URL: ${chunk.sourceUrl}` : null,
+  ]
+    .filter(Boolean)
+    .join(" | ");
+}
+
+function formatSourcesFooter(sources: RagSourceReference[]): string {
+  if (sources.length === 0) return "";
+  const lines = sources.map((s) => {
+    const details = [
+      s.company ? s.company : null,
+      s.sourcePdfName ? s.sourcePdfName : null,
+      s.pageNumber ? `p.${s.pageNumber}` : null,
+    ]
+      .filter(Boolean)
+      .join(", ");
+    return `- **[Source ${s.index}]** ${s.title}${details ? ` (${details})` : ""}`;
+  });
+  return `\n\n**Sources:**\n${lines.join("\n")}`;
 }
 
 // Extensible RAG hook for document retrieval
 export async function retrieveSkillForgeDocs(query: string): Promise<string[]> {
+  try {
+    const company = detectSingleCompanyInQuery(query);
+    const chunks = await retrieveGroundedContext(query, { company, topK: 4 });
+    if (chunks.length > 0) {
+      return chunks.map((chunk, index) => {
+        const meta = formatChunkMeta(chunk);
+        return `[Source ${index + 1}] ${chunk.title}${meta ? ` (${meta})` : ""}: ${chunk.content}`;
+      });
+    }
+  } catch (error) {
+    console.warn("[tutorEngine] RAG retrieval fallback:", error);
+  }
+
   const lower = query.toLowerCase();
   if (lower.includes("dsa") || lower.includes("array") || lower.includes("roadmap")) {
     return [
@@ -94,92 +181,87 @@ export async function generateTutorResponse(
 ): Promise<TutorResponse> {
   const lastMessage = messages[messages.length - 1]?.content || "";
   const systemPrompt = buildSystemPrompt(context);
+  const detectedCompany = detectSingleCompanyInQuery(lastMessage);
 
-  const relevantDocs = await retrieveSkillForgeDocs(lastMessage);
-  const ragAddendum = relevantDocs.length > 0
-    ? `\n\nRELEVANT SKILLFORGE KNOWLEDGE:\n${relevantDocs.join("\n")}`
-    : "";
+  let retrievedChunks: RetrievedChunk[] = [];
+  try {
+    retrievedChunks = await retrieveGroundedContext(lastMessage, {
+      company: detectedCompany,
+      topK: 4,
+    });
+    if (retrievedChunks.length > 0 && hasUnmatchedCompanyEntity(lastMessage, retrievedChunks)) {
+      retrievedChunks = [];
+    }
+  } catch (error) {
+    console.warn("[tutorEngine] RAG retrieval error:", error);
+  }
+
+  const sources: RagSourceReference[] = retrievedChunks.map((chunk, idx) => ({
+    index: idx + 1,
+    title: chunk.title,
+    sourceType: chunk.sourceType,
+    company: chunk.company,
+    sourceUrl: chunk.sourceUrl,
+    sourcePdfName: chunk.sourcePdfName,
+    pageNumber: chunk.pageNumber,
+    score: chunk.score,
+  }));
+
+  const evidenceAvailable = retrievedChunks.length > 0;
+  const ragAddendum = evidenceAvailable
+    ? [
+        "\n\nVERIFIED SKILLFORGE KNOWLEDGE BASE SOURCES:",
+        ...retrievedChunks.map((chunk, idx) => {
+          const meta = formatChunkMeta(chunk);
+          return `[Source ${idx + 1}] ${chunk.title}${meta ? ` (${meta})` : ""}\n${chunk.content}`;
+        }),
+        "\nGROUNDING RULES:",
+        "- Ground factual placement, company, aptitude, and DSA answers in the [Source N] excerpts above and cite them inline as [Source 1], [Source 2], etc.",
+        "- Do not invent company recruitment rounds, salaries, or unverified facts not supported by the sources.",
+      ].join("\n\n")
+    : [
+        "\n\nRAG KNOWLEDGE BASE STATUS: NO_EVIDENCE",
+        "- No verified SkillForge knowledge-base documents matched this query.",
+        "- If the student asks about specific company hiring details, salaries, placement papers, or unknown facts, explicitly state that no verified evidence was found in SkillForge's knowledge base instead of inventing facts.",
+      ].join("\n");
 
   const fullSystemInstruction = systemPrompt + ragAddendum;
 
-  // 1. Try Gemini API if GEMINI_API_KEY is available
-  if (process.env.GEMINI_API_KEY) {
-    // Model fallback sequence
-    const geminiModels = [
-      process.env.GEMINI_MODEL,
-      "gemini-3.6-flash",
-      "gemini-2.5-flash",
-      "gemini-2.0-flash-exp",
-      "gemini-1.5-flash",
-    ].filter(Boolean) as string[];
-
-    const geminiContents = messages.map((m) => ({
-      role: m.role === "assistant" ? "model" : "user",
-      parts: [{ text: m.content }],
+  // 1. Primary shared AI provider (Cloudflare Workers AI primary, Gemini fallback)
+  const aiMessages = messages
+    .filter((m) => m.role !== "system")
+    .map((m) => ({
+      role: (m.role === "assistant" ? "model" : "user") as "user" | "model",
+      text: m.content,
     }));
 
-    for (const model of geminiModels) {
-      try {
-        const response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${process.env.GEMINI_API_KEY}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            signal: AbortSignal.timeout(10000),
-            body: JSON.stringify({
-              system_instruction: {
-                parts: [{ text: fullSystemInstruction }],
-              },
-              contents: geminiContents,
-            }),
-          }
-        );
+  const aiResult = await generateAiText({
+    systemInstruction: fullSystemInstruction,
+    messages: aiMessages.length > 0 ? aiMessages : [{ role: "user", text: lastMessage }],
+    temperature: 0.25,
+    maxOutputTokens: 900,
+  });
 
-        if (response.ok) {
-          const data = await response.json();
-          const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (text && text.trim().length > 0) {
-            return {
-              message: text,
-              suggestions: generateFollowUpSuggestions(lastMessage, context),
-            };
-          }
-        } else {
-          // Retry without system_instruction if rejected by model version
-          const fallbackRes = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${process.env.GEMINI_API_KEY}`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              signal: AbortSignal.timeout(10000),
-              body: JSON.stringify({
-                contents: [
-                  {
-                    role: "user",
-                    parts: [
-                      { text: `[SYSTEM INSTRUCTIONS]\n${fullSystemInstruction}\n\n[USER QUESTION]\n${lastMessage}` },
-                    ],
-                  },
-                ],
-              }),
-            }
-          );
+  if (aiResult.ok) {
+    const finalMessage = evidenceAvailable
+      ? aiResult.text.includes("**Sources:**")
+        ? aiResult.text
+        : `${aiResult.text}${formatSourcesFooter(sources)}`
+      : aiResult.text;
 
-          if (fallbackRes.ok) {
-            const data = await fallbackRes.json();
-            const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (text && text.trim().length > 0) {
-              return {
-                message: text,
-                suggestions: generateFollowUpSuggestions(lastMessage, context),
-              };
-            }
-          }
-        }
-      } catch (err) {
-        console.error(`[tutorEngine] Gemini API error for model ${model}:`, err);
-      }
-    }
+    return {
+      message: finalMessage,
+      suggestions: generateFollowUpSuggestions(lastMessage, context),
+      sources,
+      evidenceAvailable,
+      ragMode: evidenceAvailable
+        ? aiResult.provider === "cloudflare"
+          ? "CLOUDFLARE_RAG"
+          : "GEMINI_RAG"
+        : "NO_EVIDENCE",
+      provider: aiResult.provider,
+      model: aiResult.model,
+    };
   }
 
   // 2. Try OpenAI API if OPENAI_API_KEY is available

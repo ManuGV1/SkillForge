@@ -17,6 +17,7 @@ import {
   Activity,
   FileText,
   Briefcase,
+  Video,
 } from "lucide-react";
 
 export default function Navbar() {
@@ -35,6 +36,7 @@ export default function Navbar() {
     { label: "Projects", href: "/#projects" },
     { label: "Placement", href: "/placement" },
     { label: "Resume", href: "/resume" },
+    { label: "AI Interview", href: "/interview" },
     { label: "About", href: "/about" },
   ];
 
@@ -172,6 +174,14 @@ export default function Navbar() {
                 >
                   <FileText className="h-4 w-4 text-text-sub" />
                   Resume
+                </Link>
+
+                <Link
+                  href="/interview"
+                  className="flex items-center gap-1.5 font-sans text-xs font-semibold text-text-dim transition-colors duration-150 hover:text-text-main lg:text-sm"
+                >
+                  <Video className="h-4 w-4 text-primary" />
+                  AI Interview
                 </Link>
 
                 <button
@@ -399,6 +409,15 @@ export default function Navbar() {
                 >
                   <FileText className="h-4 w-4 text-text-sub" />
                   Placement Resume
+                </Link>
+
+                <Link
+                  href="/interview"
+                  onClick={() => setIsOpen(false)}
+                  className="inline-flex w-full items-center gap-3 rounded-sm bg-bg-base/50 px-4 py-3 font-sans text-sm font-semibold text-text-main hover:bg-bg-elevated"
+                >
+                  <Video className="h-4 w-4 text-primary" />
+                  AI Interview
                 </Link>
 
                 <button

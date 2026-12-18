@@ -267,3 +267,18 @@ export type PlacementResearchSource = Prisma.PlacementResearchSourceModel
  * 
  */
 export type PlacementResearchItem = Prisma.PlacementResearchItemModel
+/**
+ * Model RagDocument
+ * 
+ */
+export type RagDocument = Prisma.RagDocumentModel
+/**
+ * Model RagChunk
+ * 
+ */
+export type RagChunk = Prisma.RagChunkModel
+/**
+ * Model InterviewSession
+ * 
+ */
+export type InterviewSession = Prisma.InterviewSessionModel

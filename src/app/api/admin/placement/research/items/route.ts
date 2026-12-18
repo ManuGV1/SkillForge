@@ -48,9 +48,9 @@ export async function GET(req: Request) {
         total: items.length,
       },
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { success: false, error: error.message || "Failed to load research items" },
+      { success: false, error: error instanceof Error ? error.message : "Failed to load research items" },
       { status: 500 }
     );
   }

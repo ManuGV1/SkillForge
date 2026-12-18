@@ -1,5 +1,6 @@
 import zlib from "zlib";
 import { ResumeData } from "@/components/resume/ResumePreview";
+import { generateAiText, isAnyAiConfigured } from "@/lib/ai/aiProvider";
 
 export type SkillCategoryType =
   | "language"
@@ -722,11 +723,10 @@ export async function generateResumeAssessment(params: {
   const effectiveSkills =
     selectedSkills.length > 0 ? selectedSkills : profile.allSkills.slice(0, 6);
 
-  const apiKey = process.env.GEMINI_API_KEY;
-  const aiConfigured = Boolean(apiKey && apiKey.trim().length > 0);
+  const aiConfigured = isAnyAiConfigured();
 
-  // Try Gemini generation when API key is configured
-  if (aiConfigured && apiKey) {
+  // Try shared AI generation (Cloudflare primary, Gemini fallback) when configured
+  if (aiConfigured) {
     try {
       const prompt = `Generate ${Math.min(maxQuestions, 8)} technical interview & coding assessment MCQs tailored to this candidate's resume.
 Selected Skills: ${effectiveSkills.join(", ")}
@@ -737,23 +737,15 @@ Rules:
 - Return ONLY valid JSON array of objects with keys: skill, kind ("MCQ"|"TECHNICAL"|"CODING"|"PROJECT_INTERVIEW"), difficulty ("EASY"|"MEDIUM"|"HARD"), prompt, options (array of 4 strings), correctAnswer (0-3 integer), explanation.
 - Do not fabricate fake experience; test real understanding of the claimed skills and projects.`;
 
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          signal: AbortSignal.timeout(10000),
-          body: JSON.stringify({
-            contents: [{ role: "user", parts: [{ text: prompt }] }],
-            generationConfig: { temperature: 0.3, maxOutputTokens: 2048 },
-          }),
-        }
-      );
+      const aiRes = await generateAiText({
+        messages: [{ role: "user", text: prompt }],
+        temperature: 0.3,
+        maxOutputTokens: 1800,
+        timeoutMs: 20_000,
+      });
 
-      if (res.ok) {
-        const data = await res.json();
-        const rawText: string = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
-        const jsonMatch = rawText.match(/\[[\s\S]*\]/);
+      if (aiRes.ok) {
+        const jsonMatch = aiRes.text.match(/\[[\s\S]*\]/);
         if (jsonMatch) {
           const parsed = JSON.parse(jsonMatch[0]);
           if (Array.isArray(parsed) && parsed.length >= 3) {
@@ -907,7 +899,7 @@ export function evaluateResumeAssessment(params: {
   }
   if (!aiConfigured) {
     recommendations.push(
-      "Note: Evaluation used SkillForge's deterministic technical rubric (GEMINI_API_KEY is not configured in this environment)."
+      "Note: Evaluation used SkillForge's deterministic technical rubric (no AI provider is configured in this environment)."
     );
   }
 

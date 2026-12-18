@@ -69,9 +69,9 @@ export async function GET(req: Request, { params }: RouteParams) {
     }
 
     return NextResponse.json({ success: true, data: item });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { success: false, error: error.message || "Failed to load item" },
+      { success: false, error: error instanceof Error ? error.message : "Failed to load item" },
       { status: 500 }
     );
   }
@@ -119,9 +119,9 @@ export async function PATCH(req: Request, { params }: RouteParams) {
       message: "Research item updated successfully",
       data: updated,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { success: false, error: error.message || "Failed to update item" },
+      { success: false, error: error instanceof Error ? error.message : "Failed to update item" },
       { status: 500 }
     );
   }

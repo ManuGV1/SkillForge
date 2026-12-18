@@ -61,9 +61,9 @@ export async function POST(req: Request) {
         data: result,
       });
     }
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { success: false, error: error.message || "Failed to execute batch action" },
+      { success: false, error: error instanceof Error ? error.message : "Failed to execute batch action" },
       { status: 500 }
     );
   }

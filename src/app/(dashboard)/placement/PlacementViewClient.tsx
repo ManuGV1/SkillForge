@@ -162,7 +162,7 @@ export default function PlacementViewClient({
     if (targetId) {
       const targetQ = initialQuestions.find((q) => q.id === targetId);
       if (targetQ) {
-        setActiveQuestion(targetQ);
+        Promise.resolve().then(() => setActiveQuestion(targetQ));
       }
     }
   }, [initialQuestionId, initialQuestions]);

@@ -1,4 +1,5 @@
 import fs from "fs";
+import os from "os";
 import path from "path";
 import { db } from "@/lib/db";
 import {
@@ -21,7 +22,30 @@ function withTimeout<T>(promise: Promise<T>, ms: number = 1500): Promise<T> {
 /**
  * Normalizes a database question record to the client PlacementQuestion interface
  */
-function mapDbQuestionToPlacementQuestion(raw: any): PlacementQuestion {
+interface RawDbPlacementQuestion {
+  id: string;
+  categoryId: string;
+  subtopic: string;
+  title: string;
+  description: string;
+  difficulty: string;
+  type?: string | null;
+  options?: unknown;
+  correctAnswer?: number | string | null;
+  explanation?: string | null;
+  companies?: unknown;
+  formulaOrTip?: string | null;
+  hints?: unknown;
+  role?: string | null;
+  round?: string | null;
+  year?: number | null;
+  sourceUrl?: string | null;
+  evidenceType?: string | null;
+  isApproved?: boolean | null;
+  isPractice?: boolean | null;
+}
+
+function mapDbQuestionToPlacementQuestion(raw: RawDbPlacementQuestion): PlacementQuestion {
   return {
     id: raw.id,
     categoryId: raw.categoryId as PlacementCategoryKey,
@@ -46,7 +70,10 @@ function mapDbQuestionToPlacementQuestion(raw: any): PlacementQuestion {
   };
 }
 
-const DATA_DIR = path.join(process.cwd(), "scratch", "data");
+const DATA_DIR =
+  process.env.VERCEL || process.env.NODE_ENV === "production"
+    ? path.join(os.tmpdir(), "skillforge-data")
+    : path.join(process.cwd(), "scratch", "data");
 const PUBLISHED_QUESTIONS_FILE = path.join(DATA_DIR, "placement_published_questions.json");
 
 function readLocalPublishedQuestions(): Array<PlacementQuestion & { isApproved: boolean }> {

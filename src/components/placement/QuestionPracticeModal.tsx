@@ -101,20 +101,27 @@ export default function QuestionPracticeModal({
   // Synchronize state when question changes
   useEffect(() => {
     if (question) {
-      setSelectedOption(null);
-      setSubmitted(false);
-      setShowExplanation(false);
-      setRevealedHints(0);
-      setTestCaseResults(null);
-      setSelectedTestCaseTab(0);
+      let cancelled = false;
+      Promise.resolve().then(() => {
+        if (cancelled) return;
+        setSelectedOption(null);
+        setSubmitted(false);
+        setShowExplanation(false);
+        setRevealedHints(0);
+        setTestCaseResults(null);
+        setSelectedTestCaseTab(0);
 
-      const defaultLang = "javascript";
-      setSelectedLanguage(defaultLang);
-      const code =
-        question.starterCode?.[defaultLang] ||
-        question.starterCode?.["python"] ||
-        "// Write your solution here\n";
-      setUserCode(code);
+        const defaultLang = "javascript";
+        setSelectedLanguage(defaultLang);
+        const code =
+          question.starterCode?.[defaultLang] ||
+          question.starterCode?.["python"] ||
+          "// Write your solution here\n";
+        setUserCode(code);
+      });
+      return () => {
+        cancelled = true;
+      };
     }
   }, [question?.id]);
 
@@ -245,14 +252,14 @@ export default function QuestionPracticeModal({
                 error: errorMsg,
                 executionTimeMs: Math.max(1, elapsed),
               };
-            } catch (err: any) {
+            } catch (err: unknown) {
               return {
                 testCaseIndex: idx,
                 input: tc.input,
                 expectedOutput: tc.expectedOutput,
                 actualOutput: "Runtime Error",
                 passed: false,
-                error: err?.message || "Execution Error",
+                error: err instanceof Error ? err.message : "Execution Error",
                 executionTimeMs: 1,
               };
             }

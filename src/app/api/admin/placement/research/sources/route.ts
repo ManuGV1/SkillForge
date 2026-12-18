@@ -50,9 +50,9 @@ export async function GET(req: Request) {
         stats,
       },
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { success: false, error: error.message || "Failed to load research sources" },
+      { success: false, error: error instanceof Error ? error.message : "Failed to load research sources" },
       { status: 500 }
     );
   }
@@ -97,9 +97,9 @@ export async function POST(req: Request) {
       message: `Extracted ${result.extractedCount} candidate questions from source. Staged as PENDING REVIEW.`,
       data: result,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { success: false, error: error.message || "Failed to process research source" },
+      { success: false, error: error instanceof Error ? error.message : "Failed to process research source" },
       { status: 500 }
     );
   }
@@ -139,9 +139,9 @@ export async function DELETE(req: Request) {
       success: true,
       message: "Research source removed successfully",
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { success: false, error: error.message || "Failed to remove research source" },
+      { success: false, error: error instanceof Error ? error.message : "Failed to remove research source" },
       { status: 500 }
     );
   }

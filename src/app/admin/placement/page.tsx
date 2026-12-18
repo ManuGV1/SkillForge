@@ -106,9 +106,16 @@ export default function AdminPlacementPage() {
   };
 
   useEffect(() => {
-    if (isAdmin) {
-      loadQuestions();
-    }
+    if (!isAdmin) return;
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (!cancelled) {
+        void loadQuestions();
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [isAdmin]);
 
   const openCreateModal = () => {

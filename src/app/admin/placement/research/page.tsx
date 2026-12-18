@@ -142,9 +142,16 @@ export default function AdminPlacementResearchPage() {
   };
 
   useEffect(() => {
-    if (isAdmin) {
-      loadData();
-    }
+    if (!isAdmin) return;
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (!cancelled) {
+        void loadData();
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [isAdmin]);
 
   // Handle adding source URL
@@ -389,15 +396,6 @@ export default function AdminPlacementResearchPage() {
     setSelectedItemIds(next);
   };
 
-  // Select all visible filtered items
-  const toggleSelectAll = () => {
-    if (selectedItemIds.size === filteredItems.length && filteredItems.length > 0) {
-      setSelectedItemIds(new Set());
-    } else {
-      setSelectedItemIds(new Set(filteredItems.map((i) => i.id)));
-    }
-  };
-
   // Filter items
   const filteredItems = useMemo(() => {
     return items.filter((item) => {
@@ -421,6 +419,15 @@ export default function AdminPlacementResearchPage() {
       return true;
     });
   }, [items, selectedStatus, selectedCompanyFilter, selectedCategory, selectedCompanyMatch, selectedDuplicateFilter, searchQuery]);
+
+  // Select all visible filtered items
+  const toggleSelectAll = () => {
+    if (selectedItemIds.size === filteredItems.length && filteredItems.length > 0) {
+      setSelectedItemIds(new Set());
+    } else {
+      setSelectedItemIds(new Set(filteredItems.map((i) => i.id)));
+    }
+  };
 
   if (authStatus === "loading" || loading) {
     return (

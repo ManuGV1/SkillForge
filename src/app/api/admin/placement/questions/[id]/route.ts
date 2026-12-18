@@ -176,13 +176,13 @@ export async function PUT(req: Request, { params }: RouteParams) {
             : existing.formulaOrTip ?? null,
         hints: data.hints ?? existing.hints ?? [],
         isActive: data.isActive ?? true,
-        role: data.role !== undefined ? data.role?.trim() || null : (existing as any).role ?? null,
-        round: data.round !== undefined ? data.round?.trim() || null : (existing as any).round ?? null,
-        year: data.year !== undefined ? data.year ?? null : (existing as any).year ?? null,
-        sourceUrl: data.sourceUrl !== undefined ? data.sourceUrl?.trim() || null : (existing as any).sourceUrl ?? null,
-        evidenceType: data.evidenceType !== undefined ? data.evidenceType?.trim() || null : (existing as any).evidenceType ?? null,
-        isApproved: data.isApproved ?? (existing as any).isApproved ?? true,
-        isPractice: data.isPractice ?? (existing as any).isPractice ?? true,
+        role: data.role !== undefined ? data.role?.trim() || null : existing.role ?? null,
+        round: data.round !== undefined ? data.round?.trim() || null : existing.round ?? null,
+        year: data.year !== undefined ? data.year ?? null : existing.year ?? null,
+        sourceUrl: data.sourceUrl !== undefined ? data.sourceUrl?.trim() || null : existing.sourceUrl ?? null,
+        evidenceType: data.evidenceType !== undefined ? data.evidenceType?.trim() || null : existing.evidenceType ?? null,
+        isApproved: data.isApproved ?? existing.isApproved ?? true,
+        isPractice: data.isPractice ?? existing.isPractice ?? true,
       },
       update: {
         ...(data.categoryId && { categoryId: data.categoryId }),
@@ -215,12 +215,12 @@ export async function PUT(req: Request, { params }: RouteParams) {
       message: "Placement question updated successfully",
       data: updated,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error updating placement question:", error);
     return NextResponse.json(
       {
         success: false,
-        error: error.message || "Failed to update placement question",
+        error: error instanceof Error ? error.message : "Failed to update placement question",
       },
       { status: 500 }
     );
@@ -296,12 +296,12 @@ export async function DELETE(req: Request, { params }: RouteParams) {
       success: true,
       message: "Question deleted successfully",
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error deleting placement question:", error);
     return NextResponse.json(
       {
         success: false,
-        error: error.message || "Failed to delete placement question",
+        error: error instanceof Error ? error.message : "Failed to delete placement question",
       },
       { status: 500 }
     );

@@ -100,7 +100,10 @@ export const ModelName = {
   PlacementQuestion: 'PlacementQuestion',
   PlacementAttempt: 'PlacementAttempt',
   PlacementResearchSource: 'PlacementResearchSource',
-  PlacementResearchItem: 'PlacementResearchItem'
+  PlacementResearchItem: 'PlacementResearchItem',
+  RagDocument: 'RagDocument',
+  RagChunk: 'RagChunk',
+  InterviewSession: 'InterviewSession'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -874,6 +877,61 @@ export const PlacementResearchItemScalarFieldEnum = {
 } as const
 
 export type PlacementResearchItemScalarFieldEnum = (typeof PlacementResearchItemScalarFieldEnum)[keyof typeof PlacementResearchItemScalarFieldEnum]
+
+
+export const RagDocumentScalarFieldEnum = {
+  id: 'id',
+  sourceKey: 'sourceKey',
+  sourceType: 'sourceType',
+  title: 'title',
+  company: 'company',
+  sourceUrl: 'sourceUrl',
+  sourcePdfName: 'sourcePdfName',
+  pageNumber: 'pageNumber',
+  isApproved: 'isApproved',
+  metadataJson: 'metadataJson',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RagDocumentScalarFieldEnum = (typeof RagDocumentScalarFieldEnum)[keyof typeof RagDocumentScalarFieldEnum]
+
+
+export const RagChunkScalarFieldEnum = {
+  id: 'id',
+  documentId: 'documentId',
+  chunkIndex: 'chunkIndex',
+  content: 'content',
+  company: 'company',
+  pageNumber: 'pageNumber',
+  tokenCount: 'tokenCount',
+  embeddingModel: 'embeddingModel',
+  createdAt: 'createdAt'
+} as const
+
+export type RagChunkScalarFieldEnum = (typeof RagChunkScalarFieldEnum)[keyof typeof RagChunkScalarFieldEnum]
+
+
+export const InterviewSessionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  interviewType: 'interviewType',
+  company: 'company',
+  jobRole: 'jobRole',
+  difficulty: 'difficulty',
+  durationMinutes: 'durationMinutes',
+  status: 'status',
+  resumeSnapshotJson: 'resumeSnapshotJson',
+  messagesJson: 'messagesJson',
+  evaluationJson: 'evaluationJson',
+  questionCount: 'questionCount',
+  maxQuestions: 'maxQuestions',
+  startedAt: 'startedAt',
+  endedAt: 'endedAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InterviewSessionScalarFieldEnum = (typeof InterviewSessionScalarFieldEnum)[keyof typeof InterviewSessionScalarFieldEnum]
 
 
 export const SortOrder = {

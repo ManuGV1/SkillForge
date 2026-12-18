@@ -62,6 +62,48 @@ export interface StudentAnalyticsReport {
     topicsTotal: number;
     percent: number;
   };
+  resumeAssessment: {
+    attemptsCount: number;
+    latestScore: number | null;
+    averageScore: number | null;
+    bestScore: number | null;
+    trendDelta: number | null;
+    recentScores: Array<{ score: number; date: string }>;
+  };
+  interview: {
+    totalSessions: number;
+    completedSessions: number;
+    evaluatedSessions: number;
+    latestScore: number | null;
+    averageScore: number | null;
+    bestScore: number | null;
+    trendDelta: number | null;
+    latestReadinessLevel: string | null;
+    recentScores: Array<{
+      score: number;
+      mode: string;
+      company: string | null;
+      date: string;
+    }>;
+  };
+  trends: {
+    placement: {
+      recentAccuracy: number | null;
+      previousAccuracy: number | null;
+      delta: number | null;
+      sampleSize: number;
+    };
+    resumeAssessment: {
+      latestScore: number | null;
+      delta: number | null;
+      attemptsCount: number;
+    };
+    interview: {
+      latestScore: number | null;
+      delta: number | null;
+      evaluatedCount: number;
+    };
+  };
   strengths: AnalyticsInsight[];
   weaknesses: AnalyticsInsight[];
   recommendations: AnalyticsRecommendation[];
@@ -101,6 +143,7 @@ export async function getStudentAnalytics(userId: string): Promise<StudentAnalyt
     existingReadiness,
     resumeRecord,
     resumeAssessmentAttempts,
+    interviewSessions,
   ] = await Promise.all([
     db.placementAttempt.findMany({
       where: { userId },
@@ -137,9 +180,23 @@ export async function getStudentAnalytics(userId: string): Promise<StudentAnalyt
     }),
     db.assessmentAttempt.findMany({
       where: { userId, assessment: { type: "RESUME_SKILL_CHECK" } },
-      select: { score: true },
+      select: { score: true, startedAt: true },
       orderBy: { startedAt: "desc" },
-      take: 5,
+      take: 10,
+    }),
+    db.interviewSession.findMany({
+      where: { userId },
+      select: {
+        id: true,
+        interviewType: true,
+        company: true,
+        status: true,
+        evaluationJson: true,
+        startedAt: true,
+        endedAt: true,
+      },
+      orderBy: { startedAt: "desc" },
+      take: 15,
     }),
   ]);
 
@@ -270,14 +327,135 @@ export async function getStudentAnalytics(userId: string): Promise<StudentAnalyt
   const coreCsScore = getCatScore("technical-fundamentals");
   const hrScore = getCatScore("hr-interview");
   const projectsScore = Math.min(100, projectSubmissionsCount * 35);
-  const resumeScore =
-    resumeAssessmentAttempts.length > 0
+
+  // Resume Assessment real metrics & trend
+  const resumeAttemptsCount = resumeAssessmentAttempts.length;
+  const resumeLatestScore =
+    resumeAttemptsCount > 0 ? resumeAssessmentAttempts[0].score : null;
+  const resumeAverageScore =
+    resumeAttemptsCount > 0
       ? Math.round(
           resumeAssessmentAttempts.reduce((acc, a) => acc + a.score, 0) /
-            resumeAssessmentAttempts.length
+            resumeAttemptsCount
         )
+      : null;
+  const resumeBestScore =
+    resumeAttemptsCount > 0
+      ? Math.max(...resumeAssessmentAttempts.map((a) => a.score))
+      : null;
+  const resumeTrendDelta =
+    resumeAttemptsCount >= 2
+      ? resumeAssessmentAttempts[0].score - resumeAssessmentAttempts[1].score
+      : null;
+  const resumeRecentScores = [...resumeAssessmentAttempts]
+    .slice(0, 6)
+    .reverse()
+    .map((a) => ({
+      score: a.score,
+      date: a.startedAt.toISOString(),
+    }));
+
+  const resumeScore =
+    resumeAverageScore !== null
+      ? resumeAverageScore
       : existingReadiness?.resume ?? (resumeRecord ? 15 : 0);
-  const interviewScore = existingReadiness?.interview ?? 0;
+
+  // AI Interview real metrics & trend
+  interface ParsedInterviewEval {
+    overallScore: number;
+    readinessLevel?: string;
+    weaknesses?: string[];
+  }
+  const evaluatedInterviews: Array<{
+    score: number;
+    readinessLevel: string | null;
+    mode: string;
+    company: string | null;
+    date: string;
+    weaknesses: string[];
+  }> = [];
+
+  for (const sess of interviewSessions) {
+    if (!sess.evaluationJson) continue;
+    try {
+      const parsed = JSON.parse(sess.evaluationJson) as ParsedInterviewEval;
+      if (typeof parsed.overallScore === "number" && Number.isFinite(parsed.overallScore)) {
+        evaluatedInterviews.push({
+          score: Math.max(0, Math.min(100, Math.round(parsed.overallScore))),
+          readinessLevel:
+            typeof parsed.readinessLevel === "string" ? parsed.readinessLevel : null,
+          mode: sess.interviewType,
+          company: sess.company,
+          date: (sess.endedAt ?? sess.startedAt).toISOString(),
+          weaknesses: Array.isArray(parsed.weaknesses)
+            ? parsed.weaknesses.filter((w): w is string => typeof w === "string")
+            : [],
+        });
+      }
+    } catch {
+      // Ignore malformed evaluation JSON safely
+    }
+  }
+
+  const completedInterviewCount = interviewSessions.filter(
+    (s) => s.status === "COMPLETED"
+  ).length;
+  const evaluatedInterviewCount = evaluatedInterviews.length;
+  const interviewLatestScore =
+    evaluatedInterviewCount > 0 ? evaluatedInterviews[0].score : null;
+  const interviewAverageScore =
+    evaluatedInterviewCount > 0
+      ? Math.round(
+          evaluatedInterviews.reduce((acc, item) => acc + item.score, 0) /
+            evaluatedInterviewCount
+        )
+      : null;
+  const interviewBestScore =
+    evaluatedInterviewCount > 0
+      ? Math.max(...evaluatedInterviews.map((item) => item.score))
+      : null;
+  const interviewTrendDelta =
+    evaluatedInterviewCount >= 2
+      ? evaluatedInterviews[0].score - evaluatedInterviews[1].score
+      : null;
+  const interviewLatestReadiness =
+    evaluatedInterviewCount > 0 ? evaluatedInterviews[0].readinessLevel : null;
+  const interviewRecentScores = [...evaluatedInterviews]
+    .slice(0, 6)
+    .reverse()
+    .map((item) => ({
+      score: item.score,
+      mode: item.mode,
+      company: item.company,
+      date: item.date,
+    }));
+
+  const interviewScore =
+    interviewAverageScore !== null
+      ? interviewAverageScore
+      : existingReadiness?.interview ?? 0;
+
+  // Placement accuracy trend (recent half vs earlier half over up to last 20 attempts)
+  const trendWindow = attempts.slice(0, 20);
+  let placementRecentAcc: number | null = null;
+  let placementPrevAcc: number | null = null;
+  let placementDelta: number | null = null;
+  if (trendWindow.length >= 4) {
+    const mid = Math.floor(trendWindow.length / 2);
+    const recentSlice = trendWindow.slice(0, mid);
+    const prevSlice = trendWindow.slice(mid);
+    placementRecentAcc = Math.round(
+      (recentSlice.filter((a) => a.isCorrect).length / recentSlice.length) * 100
+    );
+    placementPrevAcc = Math.round(
+      (prevSlice.filter((a) => a.isCorrect).length / prevSlice.length) * 100
+    );
+    placementDelta = placementRecentAcc - placementPrevAcc;
+  } else if (trendWindow.length > 0) {
+    placementRecentAcc = Math.round(
+      (trendWindow.filter((a) => a.isCorrect).length / trendWindow.length) * 100
+    );
+  }
 
   const aptitudeDimensions = [quantScore, logicalScore, verbalScore];
   const activeAptitude = aptitudeDimensions.filter((_, idx) => {
@@ -298,9 +476,20 @@ export async function getStudentAnalytics(userId: string): Promise<StudentAnalyt
       ? Math.round((logicalScore + roadmapPercent) / (logicalScore > 0 && roadmapPercent > 0 ? 2 : 1))
       : 0;
 
-  const overallReadiness = Math.round(
-    (quantScore + logicalScore + verbalScore + combinedDsaScore + coreCsScore + hrScore) / 6
-  );
+  const overallPillarSum =
+    quantScore +
+    logicalScore +
+    verbalScore +
+    combinedDsaScore +
+    coreCsScore +
+    hrScore +
+    (resumeAttemptsCount > 0 ? resumeScore : 0) +
+    (evaluatedInterviewCount > 0 ? interviewScore : 0);
+  const overallPillarCount =
+    6 +
+    (resumeAttemptsCount > 0 ? 1 : 0) +
+    (evaluatedInterviewCount > 0 ? 1 : 0);
+  const overallReadiness = Math.round(overallPillarSum / overallPillarCount);
 
   const hasActivity =
     attempts.length > 0 ||
@@ -308,7 +497,8 @@ export async function getStudentAnalytics(userId: string): Promise<StudentAnalyt
     dsaAttempted > 0 ||
     topicsCompleted > 0 ||
     projectSubmissionsCount > 0 ||
-    resumeAssessmentAttempts.length > 0;
+    resumeAssessmentAttempts.length > 0 ||
+    interviewSessions.length > 0;
 
   // Identify strengths and weaknesses from actual records
   const practicedCategories = categoryAnalytics.filter((c) => c.attempts > 0);
@@ -351,6 +541,40 @@ export async function getStudentAnalytics(userId: string): Promise<StudentAnalyt
       score: roadmapPercent,
       detail: `${topicsCompleted}/${topicsTotal} roadmap topics completed`,
     });
+  }
+
+  if (resumeAverageScore !== null) {
+    if (resumeAverageScore >= 75) {
+      strengths.push({
+        area: "Resume Skill Verification",
+        score: resumeAverageScore,
+        detail: `${resumeAverageScore}% avg across ${resumeAttemptsCount} assessment${resumeAttemptsCount === 1 ? "" : "s"}`,
+      });
+    } else if (resumeAverageScore < 60) {
+      weaknesses.push({
+        area: "Resume Skill Verification",
+        score: resumeAverageScore,
+        detail: `${resumeAverageScore}% avg — review claimed skills and project fundamentals`,
+      });
+    }
+  }
+
+  if (interviewAverageScore !== null) {
+    if (interviewAverageScore >= 75) {
+      strengths.push({
+        area: "AI Mock Interview Performance",
+        score: interviewAverageScore,
+        detail: `${interviewAverageScore}% avg across ${evaluatedInterviewCount} evaluated interview${evaluatedInterviewCount === 1 ? "" : "s"}`,
+      });
+    } else if (interviewAverageScore < 60) {
+      weaknesses.push({
+        area: "AI Mock Interview Performance",
+        score: interviewAverageScore,
+        detail:
+          evaluatedInterviews[0]?.weaknesses[0] ||
+          `${interviewAverageScore}% avg — practice structured technical & HR responses`,
+      });
+    }
   }
 
   // Sort strengths descending, weaknesses ascending
@@ -419,6 +643,39 @@ export async function getStudentAnalytics(userId: string): Promise<StudentAnalyt
         priority: "LOW",
       });
     }
+
+    if (resumeAttemptsCount === 0 || (resumeLatestScore !== null && resumeLatestScore < 70)) {
+      recommendations.push({
+        title:
+          resumeAttemptsCount === 0
+            ? "Verify Your Resume Skills"
+            : "Retake Resume Skill Assessment",
+        reason:
+          resumeAttemptsCount === 0
+            ? "Run a Resume-Based Skill Assessment to benchmark your claimed technical skills."
+            : `Latest resume assessment score is ${resumeLatestScore}%. Target 75%+ before interviews.`,
+        href: "/resume",
+        priority: resumeAttemptsCount === 0 ? "MEDIUM" : "HIGH",
+      });
+    }
+
+    if (
+      evaluatedInterviewCount === 0 ||
+      (interviewLatestScore !== null && interviewLatestScore < 70)
+    ) {
+      recommendations.push({
+        title:
+          evaluatedInterviewCount === 0
+            ? "Complete Your First AI Mock Interview"
+            : "Practice Another AI Interview",
+        reason:
+          evaluatedInterviewCount === 0
+            ? "Practice Technical, HR, or Company-based interviews with IRIS and receive structured feedback."
+            : `Latest AI Interview score is ${interviewLatestScore}%. Review feedback and target 75%+.`,
+        href: "/interview",
+        priority: evaluatedInterviewCount === 0 ? "MEDIUM" : "HIGH",
+      });
+    }
   }
 
   return {
@@ -455,6 +712,43 @@ export async function getStudentAnalytics(userId: string): Promise<StudentAnalyt
       topicsCompleted,
       topicsTotal,
       percent: roadmapPercent,
+    },
+    resumeAssessment: {
+      attemptsCount: resumeAttemptsCount,
+      latestScore: resumeLatestScore,
+      averageScore: resumeAverageScore,
+      bestScore: resumeBestScore,
+      trendDelta: resumeTrendDelta,
+      recentScores: resumeRecentScores,
+    },
+    interview: {
+      totalSessions: interviewSessions.length,
+      completedSessions: completedInterviewCount,
+      evaluatedSessions: evaluatedInterviewCount,
+      latestScore: interviewLatestScore,
+      averageScore: interviewAverageScore,
+      bestScore: interviewBestScore,
+      trendDelta: interviewTrendDelta,
+      latestReadinessLevel: interviewLatestReadiness,
+      recentScores: interviewRecentScores,
+    },
+    trends: {
+      placement: {
+        recentAccuracy: placementRecentAcc,
+        previousAccuracy: placementPrevAcc,
+        delta: placementDelta,
+        sampleSize: trendWindow.length,
+      },
+      resumeAssessment: {
+        latestScore: resumeLatestScore,
+        delta: resumeTrendDelta,
+        attemptsCount: resumeAttemptsCount,
+      },
+      interview: {
+        latestScore: interviewLatestScore,
+        delta: interviewTrendDelta,
+        evaluatedCount: evaluatedInterviewCount,
+      },
     },
     strengths: strengths.slice(0, 4),
     weaknesses: weaknesses.slice(0, 4),

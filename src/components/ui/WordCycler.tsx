@@ -41,8 +41,6 @@ export function WordCycler() {
   // Cycle words with smooth exit -> swap & resize -> enter
   useEffect(() => {
     if (reduced) {
-      setWordIndex(0);
-      setPhase("visible");
       return;
     }
 

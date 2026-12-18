@@ -22,25 +22,20 @@ export function ScrollReveal({
   threshold = 0.1,
 }: ScrollRevealProps) {
   const ref = useRef<HTMLElement>(null);
-  const [visible, setVisible] = useState(false);
-  const [reduced, setReduced] = useState(false);
+  const [reduced] = useState(() =>
+    typeof window !== "undefined" &&
+    Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)
+  );
+  const [visible, setVisible] = useState(reduced);
 
   useEffect(() => {
-    // Check prefers-reduced-motion
-    if (typeof window !== "undefined" && window.matchMedia) {
-      const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-      if (mq.matches) {
-        setReduced(true);
-        setVisible(true);
-        return;
-      }
-    }
+    if (reduced) return;
 
     const el = ref.current;
     if (!el) return;
 
     if (typeof IntersectionObserver === "undefined") {
-      setVisible(true);
+      Promise.resolve().then(() => setVisible(true));
       return;
     }
 

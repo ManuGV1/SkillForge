@@ -7,6 +7,7 @@ declare global {
 
 const adapter = new PrismaPg({
   connectionString: process.env.DATABASE_URL!,
+  max: process.env.NODE_ENV === "production" ? 5 : 10,
 });
 
 export const db =

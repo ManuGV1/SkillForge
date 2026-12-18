@@ -84,23 +84,32 @@ export default function PlacementMockTestModal({
   // Initialize question states when questions prop or modal opens
   useEffect(() => {
     if (isOpen && questions.length > 0) {
-      const initialStates: Record<string, MockTestQuestionState> = {};
-      questions.forEach((q) => {
-        initialStates[q.id] = {
-          questionId: q.id,
-          selectedOption: null,
-          status: "UNVISITED",
-          timeSpentSeconds: 0,
-        };
+      let cancelled = false;
+      Promise.resolve().then(() => {
+        if (cancelled) return;
+        const initialStates: Record<string, MockTestQuestionState> = {};
+        questions.forEach((q) => {
+          initialStates[q.id] = {
+            questionId: q.id,
+            selectedOption: null,
+            status: "UNVISITED",
+            timeSpentSeconds: 0,
+          };
+        });
+        setQuestionStates(initialStates);
+        setTimeRemaining(durationMinutes * 60);
+        setCurrentIdx(0);
+        setPhase("START");
+        setShowSubmitConfirm(false);
+        setResult(null);
       });
-      setQuestionStates(initialStates);
-      setTimeRemaining(durationMinutes * 60);
-      setCurrentIdx(0);
-      setPhase("START");
-      setShowSubmitConfirm(false);
-      setResult(null);
+      return () => {
+        cancelled = true;
+      };
     }
   }, [isOpen, questions, durationMinutes]);
+
+  const finalSubmitRef = useRef<() => void>(() => {});
 
   // Handle countdown timer during IN_PROGRESS
   useEffect(() => {
@@ -109,7 +118,7 @@ export default function PlacementMockTestModal({
         setTimeRemaining((prev) => {
           if (prev <= 1) {
             clearInterval(timerRef.current!);
-            handleFinalSubmit();
+            finalSubmitRef.current();
             return 0;
           }
           return prev - 1;
@@ -121,8 +130,6 @@ export default function PlacementMockTestModal({
       if (timerRef.current) clearInterval(timerRef.current);
     };
   }, [phase]);
-
-  if (!isOpen || questions.length === 0) return null;
 
   const currentQ = questions[currentIdx];
   const currentState = questionStates[currentQ?.id] || {
@@ -331,6 +338,12 @@ export default function PlacementMockTestModal({
       onTestCompleted(finalResult);
     }
   };
+
+  useEffect(() => {
+    finalSubmitRef.current = handleFinalSubmit;
+  });
+
+  if (!isOpen || questions.length === 0) return null;
 
   // Helper for Palette item style
   const getPaletteBtnStyle = (q: PlacementQuestion, idx: number) => {

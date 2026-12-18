@@ -524,10 +524,10 @@ export function parseQuestionBlock(rawBlock: string): {
     .map((l) => l.trim())
     .filter((l) => l.length > 0);
 
-  let questionTextLines: string[] = [];
-  let optionMap = new Map<number, string>();
+  const questionTextLines: string[] = [];
+  const optionMap = new Map<number, string>();
   let verifiedAnswerIndex: number | null = null;
-  let explanationLines: string[] = [];
+  const explanationLines: string[] = [];
   let isParsingExplanation = false;
 
   const optionRegex = /^(?:[A-Da-d][\.\)]|\([A-Da-d]\)|\[[A-Da-d]\]|[1-4][\.\)]|\([1-4]\))\s*(.+)$/;
@@ -1420,7 +1420,7 @@ export async function scrapePlacementUrl(
       }
 
       htmlContent = text;
-    } catch (err: any) {
+    } catch (err: unknown) {
       // Check if URL matches any pilot corpus for fallback
       const matchingPilot = PILOT_RESEARCH_ARTICLES.find(
         (p) =>
@@ -1448,7 +1448,12 @@ export async function scrapePlacementUrl(
           httpStatus: 504,
           extractedCount: 0,
           questions: [],
-          error: err.name === "TimeoutError" ? "Request timed out after 8000ms" : err.message || "Failed to reach host",
+          error:
+            err instanceof Error
+              ? err.name === "TimeoutError"
+                ? "Request timed out after 8000ms"
+                : err.message || "Failed to reach host"
+              : "Failed to reach host",
         };
       }
     }

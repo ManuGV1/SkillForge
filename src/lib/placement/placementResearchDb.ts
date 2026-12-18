@@ -1,4 +1,5 @@
 import fs from "fs";
+import os from "os";
 import path from "path";
 import { db } from "@/lib/db";
 import {
@@ -9,10 +10,14 @@ import {
 } from "./placementResearchTypes";
 import { PlacementCategoryKey, QuestionDifficulty } from "./placementTypes";
 import { scrapePlacementUrl, detectDuplicates } from "./placementScraper";
+import { classifyPlacementQuestionsWithAi } from "./placementAiClassifier";
 import { PLACEMENT_QUESTIONS } from "./placementData";
 
 // Local storage paths for resilient file-backed fallback if Postgres connection times out
-const DATA_DIR = path.join(process.cwd(), "scratch", "data");
+const DATA_DIR =
+  process.env.VERCEL || process.env.NODE_ENV === "production"
+    ? path.join(os.tmpdir(), "skillforge-data")
+    : path.join(process.cwd(), "scratch", "data");
 const SOURCES_FILE = path.join(DATA_DIR, "placement_research_sources.json");
 const ITEMS_FILE = path.join(DATA_DIR, "placement_research_items.json");
 const PUBLISHED_QUESTIONS_FILE = path.join(DATA_DIR, "placement_published_questions.json");
@@ -74,13 +79,13 @@ export async function getResearchSources(filters?: { company?: string }): Promis
       })
     );
     if (dbSources && dbSources.length > 0) {
-      return dbSources.map((s: any) => ({
+      return dbSources.map((s) => ({
         id: s.id,
         url: s.url,
         domain: s.domain,
         title: s.title,
         company: s.company,
-        status: s.status as any,
+        status: s.status as PlacementResearchSource["status"],
         itemCount: s.itemCount,
         errorMessage: s.errorMessage,
         httpStatus: s.httpStatus,
@@ -115,7 +120,7 @@ export async function addResearchSource(
 
   // Create or retrieve source record
   const sourceId = `src-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
-  let sourceRecord: PlacementResearchSource = {
+  const sourceRecord: PlacementResearchSource = {
     id: sourceId,
     url: normalizedUrl,
     domain,
@@ -190,29 +195,50 @@ export async function addResearchSource(
   // Fetch all existing live and research questions to evaluate duplicates
   const existingQuestions = await getExistingQuestionsForDeduplication();
 
+  // AI-based classification (Cloudflare AI primary, Gemini fallback, safe heuristic fallback)
+  const aiClassified = await classifyPlacementQuestionsWithAi(
+    scrapeResult.questions.map((q) => ({
+      title: q.title,
+      description: q.description,
+      options: q.options,
+      company: q.company || detectedComp,
+      companyMatch: q.companyMatch,
+      isUncertain: q.isUncertain,
+      categoryId: q.categoryId,
+      subtopic: q.subtopic,
+      difficulty: q.difficulty,
+      round: q.round || "Cognitive Assessment",
+    })),
+    { contextCompany: detectedComp }
+  );
+
   // Stage extracted question items (always default to PENDING status)
   const stagedItems: PlacementResearchItem[] = [];
 
-  for (const q of scrapeResult.questions) {
+  for (let idx = 0; idx < scrapeResult.questions.length; idx++) {
+    const q = scrapeResult.questions[idx];
+    const classified = aiClassified[idx];
     const itemId = `item-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
 
     // Evaluate duplicates against existing live question bank + staged items across all companies
     const dupCheck = detectDuplicates(q.title, q.description, existingQuestions);
+
+    const resolvedCompany = classified?.company || q.company || detectedComp;
 
     const newItem: PlacementResearchItem = {
       id: itemId,
       sourceId: sourceRecord.id,
       sourceUrl: normalizedUrl,
       pageTitle: sourceRecord.title,
-      company: q.company || detectedComp,
-      companyMatch: q.companyMatch,
-      isUncertain: q.isUncertain,
-      role: q.role || `${q.company || detectedComp} Fresher / Trainee`,
-      round: q.round || "Cognitive Assessment",
+      company: resolvedCompany,
+      companyMatch: classified?.companyMatch ?? q.companyMatch,
+      isUncertain: classified?.isUncertain ?? q.isUncertain,
+      role: q.role || `${resolvedCompany} Fresher / Trainee`,
+      round: classified?.round ?? q.round ?? "Cognitive Assessment",
       year: q.year || 2024,
       evidenceType: q.evidenceType,
-      categoryId: q.categoryId,
-      subtopic: q.subtopic,
+      categoryId: classified?.categoryId ?? q.categoryId,
+      subtopic: classified?.subtopic ?? q.subtopic,
       title: q.title,
       description: q.description,
       difficulty: q.difficulty,
@@ -382,18 +408,18 @@ export async function getResearchItems(filters?: {
       })
     );
     if (dbItems && dbItems.length > 0) {
-      allItems = dbItems.map((i: any) => ({
+      allItems = dbItems.map((i) => ({
         id: i.id,
         sourceId: i.sourceId,
         sourceUrl: i.sourceUrl,
         pageTitle: i.pageTitle,
         company: i.company,
-        companyMatch: i.companyMatch as any,
+        companyMatch: i.companyMatch as PlacementResearchItem["companyMatch"],
         isUncertain: i.isUncertain,
         role: i.role,
         round: i.round,
         year: i.year,
-        evidenceType: i.evidenceType as any,
+        evidenceType: i.evidenceType as PlacementResearchItem["evidenceType"],
         categoryId: i.categoryId as PlacementCategoryKey,
         subtopic: i.subtopic,
         title: i.title,
@@ -404,7 +430,7 @@ export async function getResearchItems(filters?: {
         correctAnswer: i.correctAnswer,
         hasVerifiedAnswer: i.hasVerifiedAnswer,
         explanation: i.explanation,
-        status: i.status as any,
+        status: i.status as PlacementResearchItem["status"],
         isDuplicate: i.isDuplicate,
         duplicateOfTitle: i.duplicateOfTitle,
         duplicateOfId: i.duplicateOfId,
@@ -474,12 +500,12 @@ export async function getResearchItemById(id: string): Promise<PlacementResearch
         sourceUrl: dbItem.sourceUrl,
         pageTitle: dbItem.pageTitle,
         company: dbItem.company,
-        companyMatch: dbItem.companyMatch as any,
+        companyMatch: dbItem.companyMatch as PlacementResearchItem["companyMatch"],
         isUncertain: dbItem.isUncertain,
         role: dbItem.role,
         round: dbItem.round,
         year: dbItem.year,
-        evidenceType: dbItem.evidenceType as any,
+        evidenceType: dbItem.evidenceType as PlacementResearchItem["evidenceType"],
         categoryId: dbItem.categoryId as PlacementCategoryKey,
         subtopic: dbItem.subtopic,
         title: dbItem.title,
@@ -490,7 +516,7 @@ export async function getResearchItemById(id: string): Promise<PlacementResearch
         correctAnswer: dbItem.correctAnswer,
         hasVerifiedAnswer: dbItem.hasVerifiedAnswer,
         explanation: dbItem.explanation,
-        status: dbItem.status as any,
+        status: dbItem.status as PlacementResearchItem["status"],
         isDuplicate: dbItem.isDuplicate,
         duplicateOfTitle: dbItem.duplicateOfTitle,
         duplicateOfId: dbItem.duplicateOfId,
@@ -574,6 +600,12 @@ export async function approveResearchItem(
 ): Promise<{ success: boolean; error?: string; publishedQuestionId?: string }> {
   const item = await getResearchItemById(id);
   if (!item) return { success: false, error: "Research item not found" };
+  if (item.publishedQuestionId) {
+    return {
+      success: false,
+      error: "Research item is already published to the question bank.",
+    };
+  }
 
   // Validate that an answer is present before pushing to live student question bank
   if (item.type === "MCQ") {
@@ -618,14 +650,14 @@ export async function approveResearchItem(
         },
       })
     );
-  } catch (err: any) {
+  } catch {
     // If DB offline, we still mark the item as approved in local storage
   }
 
   // Also sync to file-backed published questions store for resilient cross-session and offline access
   try {
     ensureDataDir();
-    let publishedList: any[] = [];
+    let publishedList: Array<Record<string, unknown>> = [];
     if (fs.existsSync(PUBLISHED_QUESTIONS_FILE)) {
       try {
         publishedList = JSON.parse(fs.readFileSync(PUBLISHED_QUESTIONS_FILE, "utf-8"));
@@ -677,6 +709,12 @@ export async function rejectResearchItem(
 ): Promise<{ success: boolean; error?: string }> {
   const item = await getResearchItemById(id);
   if (!item) return { success: false, error: "Research item not found" };
+  if (item.publishedQuestionId) {
+    return {
+      success: false,
+      error: "Research item is already published to the question bank.",
+    };
+  }
 
   await updateResearchItem(id, {
     status: "REJECTED",
@@ -770,7 +808,7 @@ export async function exportResearchItems(
     "Created At",
   ];
 
-  const escapeCsv = (val: any): string => {
+  const escapeCsv = (val: unknown): string => {
     if (val === null || val === undefined) return '""';
     let str = Array.isArray(val) ? val.join(" | ") : String(val);
     str = str.replace(/\r?\n/g, " ");

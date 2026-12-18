@@ -167,12 +167,12 @@ export async function POST(req: Request) {
       message: "Placement question created successfully",
       data: created,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error creating placement question:", error);
     return NextResponse.json(
       {
         success: false,
-        error: error.message || "Failed to create placement question",
+        error: error instanceof Error ? error.message : "Failed to create placement question",
       },
       { status: 500 }
     );

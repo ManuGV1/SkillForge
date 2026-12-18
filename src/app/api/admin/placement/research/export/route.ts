@@ -44,9 +44,9 @@ export async function GET(req: Request) {
         "Content-Disposition": `attachment; filename="${filename}"`,
       },
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { success: false, error: error.message || "Failed to export research records" },
+      { success: false, error: error instanceof Error ? error.message : "Failed to export research records" },
       { status: 500 }
     );
   }

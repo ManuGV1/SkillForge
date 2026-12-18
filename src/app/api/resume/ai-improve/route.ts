@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { z } from "zod";
+import { generateAiText, isAnyAiConfigured } from "@/lib/ai/aiProvider";
 
 const improveSchema = z.object({
   text: z.string().min(3).max(1500),
@@ -31,8 +32,6 @@ export async function POST(req: Request) {
 
     const { text, type, context } = parsed.data;
 
-    const apiKey = process.env.GEMINI_API_KEY;
-
     // Strict system guidelines for the resume improver
     const systemPrompt = `You are a world-class technical resume editor for top software engineering roles and campus placements.
 YOUR TASK:
@@ -51,54 +50,24 @@ ${context ? `ADDITIONAL CONTEXT: ${context}` : ""}
 
 Please return the improved, ATS-polished version:`;
 
-    if (apiKey) {
-      const geminiModels = [
-        "gemini-2.5-flash",
-        "gemini-2.0-flash",
-        "gemini-1.5-flash",
-        "gemini-pro",
-      ];
+    if (isAnyAiConfigured()) {
+      const aiRes = await generateAiText({
+        systemInstruction: systemPrompt,
+        messages: [{ role: "user", text: userPrompt }],
+        temperature: 0.3,
+        maxOutputTokens: 350,
+        timeoutMs: 15_000,
+      });
 
-      for (const model of geminiModels) {
-        try {
-          const res = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              signal: AbortSignal.timeout(8000),
-              body: JSON.stringify({
-                system_instruction: {
-                  parts: [{ text: systemPrompt }],
-                },
-                contents: [
-                  {
-                    role: "user",
-                    parts: [{ text: userPrompt }],
-                  },
-                ],
-                generationConfig: {
-                  temperature: 0.3,
-                  maxOutputTokens: 350,
-                },
-              }),
-            }
-          );
-
-          if (res.ok) {
-            const data = await res.json();
-            const improved = data.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (improved && improved.trim().length > 0) {
-              const cleanText = improved.trim().replace(/^[-*•]\s*/, "").replace(/^["']|["']$/g, "");
-              return NextResponse.json({
-                success: true,
-                improvedText: cleanText,
-              });
-            }
-          }
-        } catch {
-          // Fall through to next model or rule-based fallback
-        }
+      if (aiRes.ok && aiRes.text.trim().length > 0) {
+        const cleanText = aiRes.text
+          .trim()
+          .replace(/^[-*•]\s*/, "")
+          .replace(/^["']|["']$/g, "");
+        return NextResponse.json({
+          success: true,
+          improvedText: cleanText,
+        });
       }
     }
 

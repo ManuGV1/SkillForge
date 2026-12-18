@@ -446,7 +446,10 @@ export const ModelName = {
   PlacementQuestion: 'PlacementQuestion',
   PlacementAttempt: 'PlacementAttempt',
   PlacementResearchSource: 'PlacementResearchSource',
-  PlacementResearchItem: 'PlacementResearchItem'
+  PlacementResearchItem: 'PlacementResearchItem',
+  RagDocument: 'RagDocument',
+  RagChunk: 'RagChunk',
+  InterviewSession: 'InterviewSession'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -462,7 +465,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "role" | "user" | "profile" | "teamMember" | "account" | "session" | "verificationToken" | "careerPath" | "roadmap" | "roadmapStage" | "course" | "courseModule" | "lesson" | "resource" | "enrollment" | "lessonProgress" | "questionTopic" | "question" | "submission" | "assessment" | "assessmentAttempt" | "assessmentResult" | "project" | "projectTask" | "projectSubmission" | "company" | "companyRole" | "interviewQuestion" | "placementResource" | "readinessScore" | "review" | "reviewReport" | "certificate" | "badge" | "notification" | "savedItem" | "subscription" | "order" | "stageTopic" | "userTopicProgress" | "dsaProblem" | "dsaHint" | "userDsaProgress" | "supportRequest" | "pageVisit" | "resume" | "placementQuestion" | "placementAttempt" | "placementResearchSource" | "placementResearchItem"
+    modelProps: "role" | "user" | "profile" | "teamMember" | "account" | "session" | "verificationToken" | "careerPath" | "roadmap" | "roadmapStage" | "course" | "courseModule" | "lesson" | "resource" | "enrollment" | "lessonProgress" | "questionTopic" | "question" | "submission" | "assessment" | "assessmentAttempt" | "assessmentResult" | "project" | "projectTask" | "projectSubmission" | "company" | "companyRole" | "interviewQuestion" | "placementResource" | "readinessScore" | "review" | "reviewReport" | "certificate" | "badge" | "notification" | "savedItem" | "subscription" | "order" | "stageTopic" | "userTopicProgress" | "dsaProblem" | "dsaHint" | "userDsaProgress" | "supportRequest" | "pageVisit" | "resume" | "placementQuestion" | "placementAttempt" | "placementResearchSource" | "placementResearchItem" | "ragDocument" | "ragChunk" | "interviewSession"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -4166,6 +4169,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    RagDocument: {
+      payload: Prisma.$RagDocumentPayload<ExtArgs>
+      fields: Prisma.RagDocumentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RagDocumentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RagDocumentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RagDocumentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RagDocumentPayload>
+        }
+        findFirst: {
+          args: Prisma.RagDocumentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RagDocumentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RagDocumentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RagDocumentPayload>
+        }
+        findMany: {
+          args: Prisma.RagDocumentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RagDocumentPayload>[]
+        }
+        create: {
+          args: Prisma.RagDocumentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RagDocumentPayload>
+        }
+        createMany: {
+          args: Prisma.RagDocumentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RagDocumentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RagDocumentPayload>[]
+        }
+        delete: {
+          args: Prisma.RagDocumentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RagDocumentPayload>
+        }
+        update: {
+          args: Prisma.RagDocumentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RagDocumentPayload>
+        }
+        deleteMany: {
+          args: Prisma.RagDocumentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RagDocumentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RagDocumentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RagDocumentPayload>[]
+        }
+        upsert: {
+          args: Prisma.RagDocumentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RagDocumentPayload>
+        }
+        aggregate: {
+          args: Prisma.RagDocumentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRagDocument>
+        }
+        groupBy: {
+          args: Prisma.RagDocumentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RagDocumentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RagDocumentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RagDocumentCountAggregateOutputType> | number
+        }
+      }
+    }
+    RagChunk: {
+      payload: Prisma.$RagChunkPayload<ExtArgs>
+      fields: Prisma.RagChunkFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RagChunkFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RagChunkPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RagChunkFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RagChunkPayload>
+        }
+        findFirst: {
+          args: Prisma.RagChunkFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RagChunkPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RagChunkFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RagChunkPayload>
+        }
+        findMany: {
+          args: Prisma.RagChunkFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RagChunkPayload>[]
+        }
+        create: {
+          args: Prisma.RagChunkCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RagChunkPayload>
+        }
+        createMany: {
+          args: Prisma.RagChunkCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RagChunkCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RagChunkPayload>[]
+        }
+        delete: {
+          args: Prisma.RagChunkDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RagChunkPayload>
+        }
+        update: {
+          args: Prisma.RagChunkUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RagChunkPayload>
+        }
+        deleteMany: {
+          args: Prisma.RagChunkDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RagChunkUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RagChunkUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RagChunkPayload>[]
+        }
+        upsert: {
+          args: Prisma.RagChunkUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RagChunkPayload>
+        }
+        aggregate: {
+          args: Prisma.RagChunkAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRagChunk>
+        }
+        groupBy: {
+          args: Prisma.RagChunkGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RagChunkGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RagChunkCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RagChunkCountAggregateOutputType> | number
+        }
+      }
+    }
+    InterviewSession: {
+      payload: Prisma.$InterviewSessionPayload<ExtArgs>
+      fields: Prisma.InterviewSessionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.InterviewSessionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewSessionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.InterviewSessionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewSessionPayload>
+        }
+        findFirst: {
+          args: Prisma.InterviewSessionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewSessionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.InterviewSessionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewSessionPayload>
+        }
+        findMany: {
+          args: Prisma.InterviewSessionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewSessionPayload>[]
+        }
+        create: {
+          args: Prisma.InterviewSessionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewSessionPayload>
+        }
+        createMany: {
+          args: Prisma.InterviewSessionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.InterviewSessionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewSessionPayload>[]
+        }
+        delete: {
+          args: Prisma.InterviewSessionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewSessionPayload>
+        }
+        update: {
+          args: Prisma.InterviewSessionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewSessionPayload>
+        }
+        deleteMany: {
+          args: Prisma.InterviewSessionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.InterviewSessionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.InterviewSessionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewSessionPayload>[]
+        }
+        upsert: {
+          args: Prisma.InterviewSessionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InterviewSessionPayload>
+        }
+        aggregate: {
+          args: Prisma.InterviewSessionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateInterviewSession>
+        }
+        groupBy: {
+          args: Prisma.InterviewSessionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InterviewSessionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.InterviewSessionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InterviewSessionCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -4962,6 +5187,61 @@ export const PlacementResearchItemScalarFieldEnum = {
 export type PlacementResearchItemScalarFieldEnum = (typeof PlacementResearchItemScalarFieldEnum)[keyof typeof PlacementResearchItemScalarFieldEnum]
 
 
+export const RagDocumentScalarFieldEnum = {
+  id: 'id',
+  sourceKey: 'sourceKey',
+  sourceType: 'sourceType',
+  title: 'title',
+  company: 'company',
+  sourceUrl: 'sourceUrl',
+  sourcePdfName: 'sourcePdfName',
+  pageNumber: 'pageNumber',
+  isApproved: 'isApproved',
+  metadataJson: 'metadataJson',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RagDocumentScalarFieldEnum = (typeof RagDocumentScalarFieldEnum)[keyof typeof RagDocumentScalarFieldEnum]
+
+
+export const RagChunkScalarFieldEnum = {
+  id: 'id',
+  documentId: 'documentId',
+  chunkIndex: 'chunkIndex',
+  content: 'content',
+  company: 'company',
+  pageNumber: 'pageNumber',
+  tokenCount: 'tokenCount',
+  embeddingModel: 'embeddingModel',
+  createdAt: 'createdAt'
+} as const
+
+export type RagChunkScalarFieldEnum = (typeof RagChunkScalarFieldEnum)[keyof typeof RagChunkScalarFieldEnum]
+
+
+export const InterviewSessionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  interviewType: 'interviewType',
+  company: 'company',
+  jobRole: 'jobRole',
+  difficulty: 'difficulty',
+  durationMinutes: 'durationMinutes',
+  status: 'status',
+  resumeSnapshotJson: 'resumeSnapshotJson',
+  messagesJson: 'messagesJson',
+  evaluationJson: 'evaluationJson',
+  questionCount: 'questionCount',
+  maxQuestions: 'maxQuestions',
+  startedAt: 'startedAt',
+  endedAt: 'endedAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InterviewSessionScalarFieldEnum = (typeof InterviewSessionScalarFieldEnum)[keyof typeof InterviewSessionScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -5255,6 +5535,9 @@ export type GlobalOmitConfig = {
   placementAttempt?: Prisma.PlacementAttemptOmit
   placementResearchSource?: Prisma.PlacementResearchSourceOmit
   placementResearchItem?: Prisma.PlacementResearchItemOmit
+  ragDocument?: Prisma.RagDocumentOmit
+  ragChunk?: Prisma.RagChunkOmit
+  interviewSession?: Prisma.InterviewSessionOmit
 }
 
 /* Types for Logging */

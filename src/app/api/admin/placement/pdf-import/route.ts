@@ -6,6 +6,10 @@ import {
   findDuplicateCandidate,
   PdfPageInput,
 } from "@/lib/placement/placementPdfExtractor";
+import { classifyPlacementQuestionsWithAi } from "@/lib/placement/placementAiClassifier";
+
+export const runtime = "nodejs";
+export const maxDuration = 60;
 
 async function requireAdminSession() {
   let session = null;
@@ -237,6 +241,23 @@ export async function POST(req: Request) {
         fileName,
       });
 
+      const aiClassified = await classifyPlacementQuestionsWithAi(
+        candidates.map((cand) => ({
+          title: cand.title,
+          description: cand.description,
+          options: cand.options,
+          company: cand.company,
+          companyMatch: cand.companyMatch,
+          isUncertain: cand.isUncertain,
+          categoryId: cand.categoryId,
+          subtopic: cand.subtopic,
+          difficulty: cand.difficulty,
+          round: cand.round,
+          preserveCompanyOverride: cand.company.toLowerCase() !== selectedCompany.toLowerCase(),
+        })),
+        { contextCompany: selectedCompany }
+      );
+
       // Load existing corpus for duplicate checking
       const [existingQuestions, existingItems] = await Promise.all([
         db.placementQuestion.findMany({
@@ -250,24 +271,26 @@ export async function POST(req: Request) {
       const corpus = [...existingQuestions, ...existingItems];
 
       const createdItems = [];
-      for (const cand of candidates) {
+      for (let idx = 0; idx < candidates.length; idx++) {
+        const cand = candidates[idx];
+        const classified = aiClassified[idx];
         const dup = findDuplicateCandidate(`${cand.title} ${cand.description}`, corpus);
         const created = await db.placementResearchItem.create({
           data: {
             sourceId: source.id,
             sourceUrl: uniqueUrl,
             pageTitle: fileName,
-            company: cand.company,
-            companyMatch: cand.companyMatch,
-            isUncertain: cand.isUncertain,
+            company: classified?.company ?? cand.company,
+            companyMatch: classified?.companyMatch ?? cand.companyMatch,
+            isUncertain: classified?.isUncertain ?? cand.isUncertain,
             role: cand.role,
-            round: cand.round,
+            round: classified?.round ?? cand.round,
             evidenceType: "CANDIDATE_REPORTED",
-            categoryId: cand.categoryId,
-            subtopic: cand.subtopic,
+            categoryId: classified?.categoryId ?? cand.categoryId,
+            subtopic: classified?.subtopic ?? cand.subtopic,
             title: cand.title,
             description: cand.description,
-            difficulty: cand.difficulty,
+            difficulty: classified?.difficulty ?? cand.difficulty,
             type: cand.type,
             options: cand.options,
             correctAnswer: cand.correctAnswer,

@@ -42,9 +42,9 @@ export async function POST(req: Request, { params }: RouteParams) {
         publishedQuestionId: result.publishedQuestionId,
       },
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { success: false, error: error.message || "Failed to approve research item" },
+      { success: false, error: error instanceof Error ? error.message : "Failed to approve research item" },
       { status: 500 }
     );
   }

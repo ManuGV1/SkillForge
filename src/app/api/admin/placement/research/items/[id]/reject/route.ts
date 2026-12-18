@@ -57,9 +57,9 @@ export async function POST(req: Request, { params }: RouteParams) {
       success: true,
       message: "Research item marked as REJECTED",
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { success: false, error: error.message || "Failed to reject research item" },
+      { success: false, error: error instanceof Error ? error.message : "Failed to reject research item" },
       { status: 500 }
     );
   }
