@@ -50,13 +50,13 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border-sharp bg-bg-base/70 backdrop-blur-md transition-all duration-300">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-18 items-center justify-between">
-          {/* Standalone Logomark */}
+      <div className="mx-auto max-w-7xl px-3 sm:px-5 lg:px-6">
+        <div className="flex h-18 items-center justify-between gap-3">
+          {/* Logo & Wordmark Brand Group */}
           <Link
             href="/"
             aria-label="SkillForge Home"
-            className="inline-flex shrink-0 items-center justify-center transition-transform duration-200 hover:scale-105 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-4"
+            className="group inline-flex shrink-0 items-center gap-2.5 sm:gap-3 lg:-ml-1 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-4"
           >
             <Image
               src="/images/skillforge-mark.png"
@@ -65,12 +65,20 @@ export default function Navbar() {
               height={512}
               priority
               unoptimized
-              className="h-9 w-auto select-none object-contain sm:h-10 lg:h-11"
+              className="h-8 w-auto select-none object-contain transition-transform duration-200 group-hover:scale-105 sm:h-9 lg:h-10"
             />
+            <span className="flex flex-col items-start justify-center leading-none">
+              <span className="font-display text-lg font-bold tracking-tight text-text-main transition-colors duration-200 group-hover:text-primary sm:text-xl">
+                SKILLFORGE
+              </span>
+              <span className="mt-0.5 font-mono text-[8px] uppercase tracking-widest text-text-sub transition-colors duration-200 group-hover:text-text-dim sm:text-[9px]">
+                by CODE404
+              </span>
+            </span>
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden space-x-6 md:flex lg:space-x-8">
+          <nav className="hidden items-center space-x-3.5 md:flex lg:space-x-5 xl:space-x-6">
             {!isLoggedIn ? (
               publicLinks.map((link) => (
                 <a
@@ -217,7 +225,7 @@ export default function Navbar() {
           </nav>
 
           {/* Action CTAs */}
-          <div className="hidden items-center space-x-4 md:flex">
+          <div className="hidden shrink-0 items-center space-x-3 md:flex lg:space-x-4">
             {isLoggedIn ? (
               <button
                 onClick={() => signOut({ callbackUrl: "/" })}
