@@ -147,7 +147,8 @@ model CareerPath {
   technologies       String // Comma-separated
   placementRelevance String
   roadmaps           Roadmap[]
-  createdAt          DateTime  @default(now()) @map("created_at")
+  certificates       Certificate[]
+  createdAt          DateTime      @default(now()) @map("created_at")
   updatedAt          DateTime  @updatedAt @map("updated_at")
 
   @@map("career_paths")
@@ -498,18 +499,33 @@ model ReviewReport {
 }
 
 model Certificate {
-  id              String   @id @default(uuid())
-  userId          String   @map("user_id")
-  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  courseId        String   @map("course_id")
-  course          Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  achievementText String   @map("achievement_text")
-  issueDate       DateTime @default(now()) @map("issue_date")
-  verificationUrl String   @map("verification_url")
-  status          String // VALID, REVOKED
-  createdAt       DateTime @default(now()) @map("created_at")
-  updatedAt       DateTime @updatedAt @map("updated_at")
+  id               String      @id @default(uuid())
+  credentialId     String      @unique @map("credential_id")
+  userId           String      @map("user_id")
+  user             User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId         String?     @map("course_id")
+  course           Course?     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  careerPathId     String?     @map("career_path_id")
+  careerPath       CareerPath? @relation(fields: [careerPathId], references: [id], onDelete: SetNull)
+  studentName      String      @map("student_name")
+  courseName       String      @map("course_name")
+  achievementText  String      @map("achievement_text")
+  completionDate   DateTime    @default(now()) @map("completion_date")
+  progressPercent  Int         @default(100) @map("progress_percent")
+  assessmentResult String      @map("assessment_result")
+  durationLabel    String      @map("duration_label")
+  issuingAuthority String      @default("Team CODE404") @map("issuing_authority")
+  issueDate        DateTime    @default(now()) @map("issue_date")
+  verificationUrl  String      @map("verification_url")
+  status           String      @default("VALID") // VALID, REVOKED
+  revokedAt        DateTime?   @map("revoked_at")
+  revocationReason String?     @map("revocation_reason")
+  createdAt        DateTime    @default(now()) @map("created_at")
+  updatedAt        DateTime    @updatedAt @map("updated_at")
 
+  @@unique([userId, careerPathId])
+  @@unique([userId, courseId])
+  @@index([userId, issueDate])
   @@map("certificates")
 }
 

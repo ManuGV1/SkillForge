@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { syncStudentReadinessScore } from "@/lib/analytics/studentAnalytics";
 import {
+  buildIrisIntroduction,
   buildUploadedResumeSnapshot,
   evaluateInterviewSession,
   generateNextInterviewTurn,
@@ -90,6 +91,7 @@ function serializeSession(row: {
     status: row.status,
     resumeTitle: resumeSnapshot?.title ?? null,
     resumeSource: resumeSnapshot?.source ?? "none",
+    candidateName: resumeSnapshot?.candidateName ?? null,
     messages: parseMessages(row.messagesJson),
     evaluation: parseEvaluation(row.evaluationJson),
     questionCount: row.questionCount,
@@ -221,6 +223,15 @@ export async function POST(request: Request) {
         maxQuestions,
       };
 
+      const introText = buildIrisIntroduction(config, resumeSnapshot);
+      const introMessage: InterviewTurnMessage = {
+        id: crypto.randomUUID(),
+        role: "interviewer",
+        content: introText,
+        createdAt: new Date().toISOString(),
+        isIntroduction: true,
+      };
+
       const opening = await generateOpeningQuestion(config, resumeSnapshot);
       const firstMessage: InterviewTurnMessage = {
         id: crypto.randomUUID(),
@@ -241,7 +252,7 @@ export async function POST(request: Request) {
           durationMinutes,
           status: "ACTIVE",
           resumeSnapshotJson: resumeSnapshot ? JSON.stringify(resumeSnapshot) : null,
-          messagesJson: JSON.stringify([firstMessage]),
+          messagesJson: JSON.stringify([introMessage, firstMessage]),
           questionCount: 1,
           maxQuestions,
         },

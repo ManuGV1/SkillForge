@@ -215,6 +215,7 @@ export type CareerPathWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"CareerPath"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CareerPath"> | Date | string
   roadmaps?: Prisma.RoadmapListRelationFilter
+  certificates?: Prisma.CertificateListRelationFilter
 }
 
 export type CareerPathOrderByWithRelationInput = {
@@ -228,6 +229,7 @@ export type CareerPathOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   roadmaps?: Prisma.RoadmapOrderByRelationAggregateInput
+  certificates?: Prisma.CertificateOrderByRelationAggregateInput
 }
 
 export type CareerPathWhereUniqueInput = Prisma.AtLeast<{
@@ -244,6 +246,7 @@ export type CareerPathWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"CareerPath"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CareerPath"> | Date | string
   roadmaps?: Prisma.RoadmapListRelationFilter
+  certificates?: Prisma.CertificateListRelationFilter
 }, "id">
 
 export type CareerPathOrderByWithAggregationInput = {
@@ -287,6 +290,7 @@ export type CareerPathCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutCareerPathInput
+  certificates?: Prisma.CertificateCreateNestedManyWithoutCareerPathInput
 }
 
 export type CareerPathUncheckedCreateInput = {
@@ -300,6 +304,7 @@ export type CareerPathUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutCareerPathInput
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutCareerPathInput
 }
 
 export type CareerPathUpdateInput = {
@@ -313,6 +318,7 @@ export type CareerPathUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   roadmaps?: Prisma.RoadmapUpdateManyWithoutCareerPathNestedInput
+  certificates?: Prisma.CertificateUpdateManyWithoutCareerPathNestedInput
 }
 
 export type CareerPathUncheckedUpdateInput = {
@@ -326,6 +332,7 @@ export type CareerPathUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutCareerPathNestedInput
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutCareerPathNestedInput
 }
 
 export type CareerPathCreateManyInput = {
@@ -405,6 +412,11 @@ export type CareerPathScalarRelationFilter = {
   isNot?: Prisma.CareerPathWhereInput
 }
 
+export type CareerPathNullableScalarRelationFilter = {
+  is?: Prisma.CareerPathWhereInput | null
+  isNot?: Prisma.CareerPathWhereInput | null
+}
+
 export type CareerPathCreateNestedOneWithoutRoadmapsInput = {
   create?: Prisma.XOR<Prisma.CareerPathCreateWithoutRoadmapsInput, Prisma.CareerPathUncheckedCreateWithoutRoadmapsInput>
   connectOrCreate?: Prisma.CareerPathCreateOrConnectWithoutRoadmapsInput
@@ -419,6 +431,22 @@ export type CareerPathUpdateOneRequiredWithoutRoadmapsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.CareerPathUpdateToOneWithWhereWithoutRoadmapsInput, Prisma.CareerPathUpdateWithoutRoadmapsInput>, Prisma.CareerPathUncheckedUpdateWithoutRoadmapsInput>
 }
 
+export type CareerPathCreateNestedOneWithoutCertificatesInput = {
+  create?: Prisma.XOR<Prisma.CareerPathCreateWithoutCertificatesInput, Prisma.CareerPathUncheckedCreateWithoutCertificatesInput>
+  connectOrCreate?: Prisma.CareerPathCreateOrConnectWithoutCertificatesInput
+  connect?: Prisma.CareerPathWhereUniqueInput
+}
+
+export type CareerPathUpdateOneWithoutCertificatesNestedInput = {
+  create?: Prisma.XOR<Prisma.CareerPathCreateWithoutCertificatesInput, Prisma.CareerPathUncheckedCreateWithoutCertificatesInput>
+  connectOrCreate?: Prisma.CareerPathCreateOrConnectWithoutCertificatesInput
+  upsert?: Prisma.CareerPathUpsertWithoutCertificatesInput
+  disconnect?: Prisma.CareerPathWhereInput | boolean
+  delete?: Prisma.CareerPathWhereInput | boolean
+  connect?: Prisma.CareerPathWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CareerPathUpdateToOneWithWhereWithoutCertificatesInput, Prisma.CareerPathUpdateWithoutCertificatesInput>, Prisma.CareerPathUncheckedUpdateWithoutCertificatesInput>
+}
+
 export type CareerPathCreateWithoutRoadmapsInput = {
   id?: string
   title: string
@@ -429,6 +457,7 @@ export type CareerPathCreateWithoutRoadmapsInput = {
   placementRelevance: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  certificates?: Prisma.CertificateCreateNestedManyWithoutCareerPathInput
 }
 
 export type CareerPathUncheckedCreateWithoutRoadmapsInput = {
@@ -441,6 +470,7 @@ export type CareerPathUncheckedCreateWithoutRoadmapsInput = {
   placementRelevance: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  certificates?: Prisma.CertificateUncheckedCreateNestedManyWithoutCareerPathInput
 }
 
 export type CareerPathCreateOrConnectWithoutRoadmapsInput = {
@@ -469,6 +499,7 @@ export type CareerPathUpdateWithoutRoadmapsInput = {
   placementRelevance?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  certificates?: Prisma.CertificateUpdateManyWithoutCareerPathNestedInput
 }
 
 export type CareerPathUncheckedUpdateWithoutRoadmapsInput = {
@@ -481,6 +512,75 @@ export type CareerPathUncheckedUpdateWithoutRoadmapsInput = {
   placementRelevance?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  certificates?: Prisma.CertificateUncheckedUpdateManyWithoutCareerPathNestedInput
+}
+
+export type CareerPathCreateWithoutCertificatesInput = {
+  id?: string
+  title: string
+  description: string
+  skills: string
+  languages: string
+  technologies: string
+  placementRelevance: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roadmaps?: Prisma.RoadmapCreateNestedManyWithoutCareerPathInput
+}
+
+export type CareerPathUncheckedCreateWithoutCertificatesInput = {
+  id?: string
+  title: string
+  description: string
+  skills: string
+  languages: string
+  technologies: string
+  placementRelevance: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutCareerPathInput
+}
+
+export type CareerPathCreateOrConnectWithoutCertificatesInput = {
+  where: Prisma.CareerPathWhereUniqueInput
+  create: Prisma.XOR<Prisma.CareerPathCreateWithoutCertificatesInput, Prisma.CareerPathUncheckedCreateWithoutCertificatesInput>
+}
+
+export type CareerPathUpsertWithoutCertificatesInput = {
+  update: Prisma.XOR<Prisma.CareerPathUpdateWithoutCertificatesInput, Prisma.CareerPathUncheckedUpdateWithoutCertificatesInput>
+  create: Prisma.XOR<Prisma.CareerPathCreateWithoutCertificatesInput, Prisma.CareerPathUncheckedCreateWithoutCertificatesInput>
+  where?: Prisma.CareerPathWhereInput
+}
+
+export type CareerPathUpdateToOneWithWhereWithoutCertificatesInput = {
+  where?: Prisma.CareerPathWhereInput
+  data: Prisma.XOR<Prisma.CareerPathUpdateWithoutCertificatesInput, Prisma.CareerPathUncheckedUpdateWithoutCertificatesInput>
+}
+
+export type CareerPathUpdateWithoutCertificatesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  skills?: Prisma.StringFieldUpdateOperationsInput | string
+  languages?: Prisma.StringFieldUpdateOperationsInput | string
+  technologies?: Prisma.StringFieldUpdateOperationsInput | string
+  placementRelevance?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roadmaps?: Prisma.RoadmapUpdateManyWithoutCareerPathNestedInput
+}
+
+export type CareerPathUncheckedUpdateWithoutCertificatesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  skills?: Prisma.StringFieldUpdateOperationsInput | string
+  languages?: Prisma.StringFieldUpdateOperationsInput | string
+  technologies?: Prisma.StringFieldUpdateOperationsInput | string
+  placementRelevance?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutCareerPathNestedInput
 }
 
 
@@ -490,10 +590,12 @@ export type CareerPathUncheckedUpdateWithoutRoadmapsInput = {
 
 export type CareerPathCountOutputType = {
   roadmaps: number
+  certificates: number
 }
 
 export type CareerPathCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   roadmaps?: boolean | CareerPathCountOutputTypeCountRoadmapsArgs
+  certificates?: boolean | CareerPathCountOutputTypeCountCertificatesArgs
 }
 
 /**
@@ -513,6 +615,13 @@ export type CareerPathCountOutputTypeCountRoadmapsArgs<ExtArgs extends runtime.T
   where?: Prisma.RoadmapWhereInput
 }
 
+/**
+ * CareerPathCountOutputType without action
+ */
+export type CareerPathCountOutputTypeCountCertificatesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CertificateWhereInput
+}
+
 
 export type CareerPathSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -525,6 +634,7 @@ export type CareerPathSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   createdAt?: boolean
   updatedAt?: boolean
   roadmaps?: boolean | Prisma.CareerPath$roadmapsArgs<ExtArgs>
+  certificates?: boolean | Prisma.CareerPath$certificatesArgs<ExtArgs>
   _count?: boolean | Prisma.CareerPathCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["careerPath"]>
 
@@ -567,6 +677,7 @@ export type CareerPathSelectScalar = {
 export type CareerPathOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "skills" | "languages" | "technologies" | "placementRelevance" | "createdAt" | "updatedAt", ExtArgs["result"]["careerPath"]>
 export type CareerPathInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   roadmaps?: boolean | Prisma.CareerPath$roadmapsArgs<ExtArgs>
+  certificates?: boolean | Prisma.CareerPath$certificatesArgs<ExtArgs>
   _count?: boolean | Prisma.CareerPathCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type CareerPathIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -576,6 +687,7 @@ export type $CareerPathPayload<ExtArgs extends runtime.Types.Extensions.Internal
   name: "CareerPath"
   objects: {
     roadmaps: Prisma.$RoadmapPayload<ExtArgs>[]
+    certificates: Prisma.$CertificatePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -982,6 +1094,7 @@ readonly fields: CareerPathFieldRefs;
 export interface Prisma__CareerPathClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   roadmaps<T extends Prisma.CareerPath$roadmapsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CareerPath$roadmapsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RoadmapPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  certificates<T extends Prisma.CareerPath$certificatesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CareerPath$certificatesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CertificatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1434,6 +1547,30 @@ export type CareerPath$roadmapsArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.RoadmapScalarFieldEnum | Prisma.RoadmapScalarFieldEnum[]
+}
+
+/**
+ * CareerPath.certificates
+ */
+export type CareerPath$certificatesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Certificate
+   */
+  select?: Prisma.CertificateSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Certificate
+   */
+  omit?: Prisma.CertificateOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CertificateInclude<ExtArgs> | null
+  where?: Prisma.CertificateWhereInput
+  orderBy?: Prisma.CertificateOrderByWithRelationInput | Prisma.CertificateOrderByWithRelationInput[]
+  cursor?: Prisma.CertificateWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CertificateScalarFieldEnum | Prisma.CertificateScalarFieldEnum[]
 }
 
 /**

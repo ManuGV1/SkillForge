@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { auth } from "@/lib/auth";
+import { getCookieConsentFromHeader } from "@/lib/cookies/cookieConsent";
 import { z } from "zod";
 
 const trackPayloadSchema = z.object({
@@ -65,6 +66,15 @@ function parseUserAgent(ua: string | null): {
 
 export async function POST(req: Request) {
   try {
+    // Enforce analytics consent on the server so declined/missing consent never records visits
+    const consent = getCookieConsentFromHeader(req.headers.get("cookie"));
+    if (!consent?.analytics) {
+      return NextResponse.json(
+        { success: false, skipped: true, reason: "ANALYTICS_CONSENT_REQUIRED" },
+        { status: 202 }
+      );
+    }
+
     const rawBody = await req.json();
     const parsed = trackPayloadSchema.safeParse(rawBody);
 

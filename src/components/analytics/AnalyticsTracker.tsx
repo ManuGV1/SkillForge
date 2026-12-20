@@ -2,14 +2,25 @@
 
 import { useEffect, useRef, Suspense } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import { useCookieConsent } from "@/components/cookies/CookieConsentProvider";
+import { ANALYTICS_VISITOR_ID_KEY } from "@/lib/cookies/cookieConsent";
 
 function TrackerContent() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const { isHydrated, analyticsAllowed } = useCookieConsent();
   const lastTrackedRef = useRef<{ url: string; time: number } | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined" || !pathname) return;
+
+    // Strictly gate analytics tracking behind explicit user consent
+    if (!isHydrated || !analyticsAllowed) {
+      if (isHydrated && !analyticsAllowed) {
+        lastTrackedRef.current = null;
+      }
+      return;
+    }
 
     // Avoid tracking internal static or API endpoints directly
     if (
@@ -36,16 +47,16 @@ function TrackerContent() {
 
     lastTrackedRef.current = { url: fullPath, time: now };
 
-    // Get or create anonymous visitor ID (privacy-friendly random UUID)
+    // Get or create anonymous visitor ID (only after analytics consent is granted)
     let visitorId = "";
     try {
-      visitorId = localStorage.getItem("sf_vid") || "";
+      visitorId = localStorage.getItem(ANALYTICS_VISITOR_ID_KEY) || "";
       if (!visitorId || visitorId.length < 10) {
         visitorId =
           typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
             ? crypto.randomUUID()
             : "sf_v_" + Math.random().toString(36).substring(2, 15) + "_" + Date.now().toString(36);
-        localStorage.setItem("sf_vid", visitorId);
+        localStorage.setItem(ANALYTICS_VISITOR_ID_KEY, visitorId);
       }
     } catch {
       // Fallback if localStorage is restricted
@@ -81,7 +92,7 @@ function TrackerContent() {
     } catch {
       // Non-blocking fallback
     }
-  }, [pathname, searchParams]);
+  }, [pathname, searchParams, isHydrated, analyticsAllowed]);
 
   return null;
 }

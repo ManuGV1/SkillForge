@@ -458,10 +458,12 @@ export type CourseCreateNestedOneWithoutCertificatesInput = {
   connect?: Prisma.CourseWhereUniqueInput
 }
 
-export type CourseUpdateOneRequiredWithoutCertificatesNestedInput = {
+export type CourseUpdateOneWithoutCertificatesNestedInput = {
   create?: Prisma.XOR<Prisma.CourseCreateWithoutCertificatesInput, Prisma.CourseUncheckedCreateWithoutCertificatesInput>
   connectOrCreate?: Prisma.CourseCreateOrConnectWithoutCertificatesInput
   upsert?: Prisma.CourseUpsertWithoutCertificatesInput
+  disconnect?: Prisma.CourseWhereInput | boolean
+  delete?: Prisma.CourseWhereInput | boolean
   connect?: Prisma.CourseWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.CourseUpdateToOneWithWhereWithoutCertificatesInput, Prisma.CourseUpdateWithoutCertificatesInput>, Prisma.CourseUncheckedUpdateWithoutCertificatesInput>
 }

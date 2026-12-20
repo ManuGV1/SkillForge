@@ -1,4 +1,6 @@
 import React from "react";
+import Link from "next/link";
+import { CookieSettingsButton } from "@/components/cookies/CookieConsentProvider";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -17,7 +19,7 @@ export default function Footer() {
     { label: "Coding Practice", href: "#practice" },
     { label: "Guided Projects", href: "#projects" },
     { label: "Resume Builder", href: "#placement" },
-    { label: "Credentials Portal", href: "#" },
+    { label: "Credentials Portal", href: "/certificates" },
   ];
 
   const company = [
@@ -124,14 +126,34 @@ export default function Footer() {
             All rights reserved.
           </p>
 
-          <div className="flex items-center space-x-1 font-mono text-[10px] text-text-sub uppercase tracking-wider">
-            <span>System status:</span>
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            <div className="flex items-center gap-4 font-sans text-xs text-text-sub">
+              <Link
+                href="/privacy"
+                className="hover:text-primary transition-colors duration-150"
+              >
+                Privacy Policy
+              </Link>
+              <Link
+                href="/cookies"
+                className="hover:text-primary transition-colors duration-150"
+              >
+                Cookie Policy
+              </Link>
+              <CookieSettingsButton className="font-sans text-xs text-text-sub hover:text-primary transition-colors duration-150 cursor-pointer">
+                Cookie Settings
+              </CookieSettingsButton>
+            </div>
 
-            <span className="inline-block h-1.5 w-1.5 rounded-full bg-success animate-pulse mr-1"></span>
+            <div className="flex items-center space-x-1 font-mono text-[10px] text-text-sub uppercase tracking-wider">
+              <span>System status:</span>
 
-            <span className="text-success font-semibold">
-              ALL SYSTEMS OPERATIONAL
-            </span>
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-success animate-pulse mr-1"></span>
+
+              <span className="text-success font-semibold">
+                ALL SYSTEMS OPERATIONAL
+              </span>
+            </div>
           </div>
         </div>
       </div>

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { signOut, useSession } from "next-auth/react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   Menu,
   X,
@@ -18,6 +19,7 @@ import {
   FileText,
   Briefcase,
   Video,
+  Award,
 } from "lucide-react";
 
 export default function Navbar() {
@@ -50,18 +52,21 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 w-full border-b border-border-sharp bg-bg-base/70 backdrop-blur-md transition-all duration-300">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-18 items-center justify-between">
-          {/* Logo Brand Group */}
+          {/* Standalone Logomark */}
           <Link
             href="/"
-            className="group flex flex-col items-start justify-center focus:outline-none"
+            aria-label="SkillForge Home"
+            className="inline-flex shrink-0 items-center justify-center transition-transform duration-200 hover:scale-105 focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-4"
           >
-            <span className="font-display text-xl font-bold tracking-tight text-text-main transition-colors duration-200 group-hover:text-primary">
-              SKILLFORGE
-            </span>
-
-            <span className="mt-0.5 font-mono text-[9px] uppercase tracking-widest text-text-sub transition-colors duration-200 group-hover:text-text-dim">
-              by code404
-            </span>
+            <Image
+              src="/images/skillforge-mark.png"
+              alt="SkillForge"
+              width={500}
+              height={512}
+              priority
+              unoptimized
+              className="h-9 w-auto select-none object-contain sm:h-10 lg:h-11"
+            />
           </Link>
 
           {/* Desktop Navigation Links */}
@@ -182,6 +187,14 @@ export default function Navbar() {
                 >
                   <Video className="h-4 w-4 text-primary" />
                   AI Interview
+                </Link>
+
+                <Link
+                  href="/certificates"
+                  className="flex items-center gap-1.5 font-sans text-xs font-semibold text-text-dim transition-colors duration-150 hover:text-text-main lg:text-sm"
+                >
+                  <Award className="h-4 w-4 text-primary" />
+                  Certificates
                 </Link>
 
                 <button
@@ -418,6 +431,15 @@ export default function Navbar() {
                 >
                   <Video className="h-4 w-4 text-primary" />
                   AI Interview
+                </Link>
+
+                <Link
+                  href="/certificates"
+                  onClick={() => setIsOpen(false)}
+                  className="inline-flex w-full items-center gap-3 rounded-sm bg-bg-base/50 px-4 py-3 font-sans text-sm font-semibold text-text-main hover:bg-bg-elevated"
+                >
+                  <Award className="h-4 w-4 text-primary" />
+                  Certificates
                 </Link>
 
                 <button

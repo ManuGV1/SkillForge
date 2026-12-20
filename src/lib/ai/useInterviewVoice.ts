@@ -1,12 +1,17 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   createBrowserSttProvider,
   createBrowserTtsProvider,
   type SpeechToTextProvider,
   type TextToSpeechProvider,
+  type TtsBoundaryInfo,
 } from "./voiceService";
+
+export interface SpeechBoundaryState extends TtsBoundaryInfo {
+  tick: number;
+}
 
 export type InterviewVoiceState =
   | "idle"
@@ -37,7 +42,8 @@ export function useInterviewVoice({
   const [isMuted, setIsMuted] = useState(false);
   const [liveTranscript, setLiveTranscript] = useState("");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [lastSpokenId, setLastSpokenId] = useState<string | null>(null);
+  const [activeSpeakingMessageId, setActiveSpeakingMessageId] = useState<string | null>(null);
+  const [speechBoundary, setSpeechBoundary] = useState<SpeechBoundaryState | null>(null);
 
   const [sttSupported] = useState<boolean>(() =>
     (sttProvider ?? createBrowserSttProvider("en-US")).isSupported()
@@ -49,9 +55,13 @@ export function useInterviewVoice({
   const transcriptRef = useRef("");
   const submittingRef = useRef(false);
   const submitOnEndRef = useRef(false);
+  const lastSpokenIdRef = useRef<string | null>(null);
+  const boundaryTickRef = useRef(0);
 
   const stopSpeaking = useCallback(() => {
     ttsRef.current.stop();
+    setActiveSpeakingMessageId(null);
+    setSpeechBoundary(null);
     setVoiceState((prev) => (prev === "speaking" ? "idle" : prev));
   }, []);
 
@@ -60,6 +70,8 @@ export function useInterviewVoice({
       const next = !prev;
       if (next) {
         ttsRef.current.stop();
+        setActiveSpeakingMessageId(null);
+        setSpeechBoundary(null);
         setVoiceState((state) => (state === "speaking" ? "idle" : state));
       }
       return next;
@@ -67,26 +79,51 @@ export function useInterviewVoice({
   }, []);
 
   const speakMessage = useCallback(
-    (messageId: string, text: string) => {
-      if (isMuted || !ttsRef.current.isSupported()) return;
-      if (lastSpokenId === messageId) return;
+    (
+      messageId: string,
+      text: string,
+      options?: { force?: boolean; onEnd?: () => void }
+    ) => {
+      if (isMuted || !ttsRef.current.isSupported()) {
+        return;
+      }
+      if (!options?.force && lastSpokenIdRef.current === messageId) return;
 
-      setLastSpokenId(messageId);
+      lastSpokenIdRef.current = messageId;
       setErrorMessage(null);
+      setSpeechBoundary(null);
 
       const started = ttsRef.current.speak(text, {
-        onStart: () => setVoiceState("speaking"),
-        onEnd: () => setVoiceState((prev) => (prev === "speaking" ? "idle" : prev)),
+        onStart: () => {
+          setActiveSpeakingMessageId(messageId);
+          setVoiceState("speaking");
+        },
+        onBoundary: (info) => {
+          boundaryTickRef.current += 1;
+          setSpeechBoundary({ ...info, tick: boundaryTickRef.current });
+        },
+        onEnd: () => {
+          setActiveSpeakingMessageId(null);
+          setSpeechBoundary(null);
+          setVoiceState((prev) => (prev === "speaking" ? "idle" : prev));
+          options?.onEnd?.();
+        },
         onError: (msg) => {
+          setActiveSpeakingMessageId(null);
+          setSpeechBoundary(null);
           setErrorMessage(msg);
           setVoiceState("idle");
+          options?.onEnd?.();
         },
       });
       if (!started) {
+        setActiveSpeakingMessageId(null);
+        setSpeechBoundary(null);
         setVoiceState("idle");
+        options?.onEnd?.();
       }
     },
-    [isMuted, lastSpokenId]
+    [isMuted]
   );
 
   const submitTranscript = useCallback(
@@ -120,6 +157,8 @@ export function useInterviewVoice({
 
     // Interrupt interviewer immediately if speaking
     ttsRef.current.stop();
+    setActiveSpeakingMessageId(null);
+    setSpeechBoundary(null);
     setErrorMessage(null);
     transcriptRef.current = "";
     setLiveTranscript("");
@@ -193,9 +232,11 @@ export function useInterviewVoice({
     sttRef.current.abort();
     ttsRef.current.stop();
     transcriptRef.current = "";
+    lastSpokenIdRef.current = null;
     setLiveTranscript("");
     setErrorMessage(null);
-    setLastSpokenId(null);
+    setActiveSpeakingMessageId(null);
+    setSpeechBoundary(null);
     setVoiceState("idle");
   }, []);
 
@@ -208,20 +249,42 @@ export function useInterviewVoice({
     };
   }, []);
 
-  return {
-    voiceState,
-    sttSupported,
-    ttsSupported,
-    isMuted,
-    liveTranscript,
-    errorMessage,
-    startListening,
-    stopAndSubmit,
-    cancelListening,
-    stopSpeaking,
-    toggleMute,
-    retryListening,
-    speakMessage,
-    resetVoice,
-  };
+  return useMemo(
+    () => ({
+      voiceState,
+      sttSupported,
+      ttsSupported,
+      isMuted,
+      liveTranscript,
+      errorMessage,
+      activeSpeakingMessageId,
+      speechBoundary,
+      startListening,
+      stopAndSubmit,
+      cancelListening,
+      stopSpeaking,
+      toggleMute,
+      retryListening,
+      speakMessage,
+      resetVoice,
+    }),
+    [
+      voiceState,
+      sttSupported,
+      ttsSupported,
+      isMuted,
+      liveTranscript,
+      errorMessage,
+      activeSpeakingMessageId,
+      speechBoundary,
+      startListening,
+      stopAndSubmit,
+      cancelListening,
+      stopSpeaking,
+      toggleMute,
+      retryListening,
+      speakMessage,
+      resetVoice,
+    ]
+  );
 }

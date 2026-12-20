@@ -4873,12 +4873,23 @@ export type ReviewReportScalarFieldEnum = (typeof ReviewReportScalarFieldEnum)[k
 
 export const CertificateScalarFieldEnum = {
   id: 'id',
+  credentialId: 'credentialId',
   userId: 'userId',
   courseId: 'courseId',
+  careerPathId: 'careerPathId',
+  studentName: 'studentName',
+  courseName: 'courseName',
   achievementText: 'achievementText',
+  completionDate: 'completionDate',
+  progressPercent: 'progressPercent',
+  assessmentResult: 'assessmentResult',
+  durationLabel: 'durationLabel',
+  issuingAuthority: 'issuingAuthority',
   issueDate: 'issueDate',
   verificationUrl: 'verificationUrl',
   status: 'status',
+  revokedAt: 'revokedAt',
+  revocationReason: 'revocationReason',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

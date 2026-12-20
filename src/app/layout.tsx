@@ -5,6 +5,7 @@ import Footer from "@/components/layout/Footer";
 import Providers from "@/components/providers/SessionProvider";
 import AiTutorOrb from "@/components/ai/AiTutorOrb";
 import AnalyticsTracker from "@/components/analytics/AnalyticsTracker";
+import { CookieConsentProvider } from "@/components/cookies/CookieConsentProvider";
 
 export const metadata: Metadata = {
   title: "SkillForge by Code404 — Learn. Build. Practice. Get Hired.",
@@ -36,13 +37,15 @@ export default function RootLayout({
     <html lang="en" className="scroll-smooth">
       <body className="bg-bg-base text-text-main font-sans min-h-screen flex flex-col justify-between selection:bg-primary/20 selection:text-text-main">
         <Providers>
-          <AnalyticsTracker />
-          <Navbar />
-          <main className="flex-grow flex flex-col">
-            {children}
-          </main>
-          <Footer />
-          <AiTutorOrb />
+          <CookieConsentProvider>
+            <AnalyticsTracker />
+            <Navbar />
+            <main className="flex-grow flex flex-col">
+              {children}
+            </main>
+            <Footer />
+            <AiTutorOrb />
+          </CookieConsentProvider>
         </Providers>
       </body>
     </html>

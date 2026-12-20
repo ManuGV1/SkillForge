@@ -20,80 +20,164 @@ export type CertificateModel = runtime.Types.Result.DefaultSelection<Prisma.$Cer
 
 export type AggregateCertificate = {
   _count: CertificateCountAggregateOutputType | null
+  _avg: CertificateAvgAggregateOutputType | null
+  _sum: CertificateSumAggregateOutputType | null
   _min: CertificateMinAggregateOutputType | null
   _max: CertificateMaxAggregateOutputType | null
 }
 
+export type CertificateAvgAggregateOutputType = {
+  progressPercent: number | null
+}
+
+export type CertificateSumAggregateOutputType = {
+  progressPercent: number | null
+}
+
 export type CertificateMinAggregateOutputType = {
   id: string | null
+  credentialId: string | null
   userId: string | null
   courseId: string | null
+  careerPathId: string | null
+  studentName: string | null
+  courseName: string | null
   achievementText: string | null
+  completionDate: Date | null
+  progressPercent: number | null
+  assessmentResult: string | null
+  durationLabel: string | null
+  issuingAuthority: string | null
   issueDate: Date | null
   verificationUrl: string | null
   status: string | null
+  revokedAt: Date | null
+  revocationReason: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
 
 export type CertificateMaxAggregateOutputType = {
   id: string | null
+  credentialId: string | null
   userId: string | null
   courseId: string | null
+  careerPathId: string | null
+  studentName: string | null
+  courseName: string | null
   achievementText: string | null
+  completionDate: Date | null
+  progressPercent: number | null
+  assessmentResult: string | null
+  durationLabel: string | null
+  issuingAuthority: string | null
   issueDate: Date | null
   verificationUrl: string | null
   status: string | null
+  revokedAt: Date | null
+  revocationReason: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
 
 export type CertificateCountAggregateOutputType = {
   id: number
+  credentialId: number
   userId: number
   courseId: number
+  careerPathId: number
+  studentName: number
+  courseName: number
   achievementText: number
+  completionDate: number
+  progressPercent: number
+  assessmentResult: number
+  durationLabel: number
+  issuingAuthority: number
   issueDate: number
   verificationUrl: number
   status: number
+  revokedAt: number
+  revocationReason: number
   createdAt: number
   updatedAt: number
   _all: number
 }
 
 
+export type CertificateAvgAggregateInputType = {
+  progressPercent?: true
+}
+
+export type CertificateSumAggregateInputType = {
+  progressPercent?: true
+}
+
 export type CertificateMinAggregateInputType = {
   id?: true
+  credentialId?: true
   userId?: true
   courseId?: true
+  careerPathId?: true
+  studentName?: true
+  courseName?: true
   achievementText?: true
+  completionDate?: true
+  progressPercent?: true
+  assessmentResult?: true
+  durationLabel?: true
+  issuingAuthority?: true
   issueDate?: true
   verificationUrl?: true
   status?: true
+  revokedAt?: true
+  revocationReason?: true
   createdAt?: true
   updatedAt?: true
 }
 
 export type CertificateMaxAggregateInputType = {
   id?: true
+  credentialId?: true
   userId?: true
   courseId?: true
+  careerPathId?: true
+  studentName?: true
+  courseName?: true
   achievementText?: true
+  completionDate?: true
+  progressPercent?: true
+  assessmentResult?: true
+  durationLabel?: true
+  issuingAuthority?: true
   issueDate?: true
   verificationUrl?: true
   status?: true
+  revokedAt?: true
+  revocationReason?: true
   createdAt?: true
   updatedAt?: true
 }
 
 export type CertificateCountAggregateInputType = {
   id?: true
+  credentialId?: true
   userId?: true
   courseId?: true
+  careerPathId?: true
+  studentName?: true
+  courseName?: true
   achievementText?: true
+  completionDate?: true
+  progressPercent?: true
+  assessmentResult?: true
+  durationLabel?: true
+  issuingAuthority?: true
   issueDate?: true
   verificationUrl?: true
   status?: true
+  revokedAt?: true
+  revocationReason?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -137,6 +221,18 @@ export type CertificateAggregateArgs<ExtArgs extends runtime.Types.Extensions.In
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: CertificateAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: CertificateSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: CertificateMinAggregateInputType
@@ -167,21 +263,36 @@ export type CertificateGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   _count?: CertificateCountAggregateInputType | true
+  _avg?: CertificateAvgAggregateInputType
+  _sum?: CertificateSumAggregateInputType
   _min?: CertificateMinAggregateInputType
   _max?: CertificateMaxAggregateInputType
 }
 
 export type CertificateGroupByOutputType = {
   id: string
+  credentialId: string
   userId: string
-  courseId: string
+  courseId: string | null
+  careerPathId: string | null
+  studentName: string
+  courseName: string
   achievementText: string
+  completionDate: Date
+  progressPercent: number
+  assessmentResult: string
+  durationLabel: string
+  issuingAuthority: string
   issueDate: Date
   verificationUrl: string
   status: string
+  revokedAt: Date | null
+  revocationReason: string | null
   createdAt: Date
   updatedAt: Date
   _count: CertificateCountAggregateOutputType | null
+  _avg: CertificateAvgAggregateOutputType | null
+  _sum: CertificateSumAggregateOutputType | null
   _min: CertificateMinAggregateOutputType | null
   _max: CertificateMaxAggregateOutputType | null
 }
@@ -206,62 +317,113 @@ export type CertificateWhereInput = {
   OR?: Prisma.CertificateWhereInput[]
   NOT?: Prisma.CertificateWhereInput | Prisma.CertificateWhereInput[]
   id?: Prisma.StringFilter<"Certificate"> | string
+  credentialId?: Prisma.StringFilter<"Certificate"> | string
   userId?: Prisma.StringFilter<"Certificate"> | string
-  courseId?: Prisma.StringFilter<"Certificate"> | string
+  courseId?: Prisma.StringNullableFilter<"Certificate"> | string | null
+  careerPathId?: Prisma.StringNullableFilter<"Certificate"> | string | null
+  studentName?: Prisma.StringFilter<"Certificate"> | string
+  courseName?: Prisma.StringFilter<"Certificate"> | string
   achievementText?: Prisma.StringFilter<"Certificate"> | string
+  completionDate?: Prisma.DateTimeFilter<"Certificate"> | Date | string
+  progressPercent?: Prisma.IntFilter<"Certificate"> | number
+  assessmentResult?: Prisma.StringFilter<"Certificate"> | string
+  durationLabel?: Prisma.StringFilter<"Certificate"> | string
+  issuingAuthority?: Prisma.StringFilter<"Certificate"> | string
   issueDate?: Prisma.DateTimeFilter<"Certificate"> | Date | string
   verificationUrl?: Prisma.StringFilter<"Certificate"> | string
   status?: Prisma.StringFilter<"Certificate"> | string
+  revokedAt?: Prisma.DateTimeNullableFilter<"Certificate"> | Date | string | null
+  revocationReason?: Prisma.StringNullableFilter<"Certificate"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Certificate"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Certificate"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  course?: Prisma.XOR<Prisma.CourseScalarRelationFilter, Prisma.CourseWhereInput>
+  course?: Prisma.XOR<Prisma.CourseNullableScalarRelationFilter, Prisma.CourseWhereInput> | null
+  careerPath?: Prisma.XOR<Prisma.CareerPathNullableScalarRelationFilter, Prisma.CareerPathWhereInput> | null
 }
 
 export type CertificateOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  credentialId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  courseId?: Prisma.SortOrder
+  courseId?: Prisma.SortOrderInput | Prisma.SortOrder
+  careerPathId?: Prisma.SortOrderInput | Prisma.SortOrder
+  studentName?: Prisma.SortOrder
+  courseName?: Prisma.SortOrder
   achievementText?: Prisma.SortOrder
+  completionDate?: Prisma.SortOrder
+  progressPercent?: Prisma.SortOrder
+  assessmentResult?: Prisma.SortOrder
+  durationLabel?: Prisma.SortOrder
+  issuingAuthority?: Prisma.SortOrder
   issueDate?: Prisma.SortOrder
   verificationUrl?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  revokedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  revocationReason?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   course?: Prisma.CourseOrderByWithRelationInput
+  careerPath?: Prisma.CareerPathOrderByWithRelationInput
 }
 
 export type CertificateWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  credentialId?: string
+  userId_careerPathId?: Prisma.CertificateUserIdCareerPathIdCompoundUniqueInput
+  userId_courseId?: Prisma.CertificateUserIdCourseIdCompoundUniqueInput
   AND?: Prisma.CertificateWhereInput | Prisma.CertificateWhereInput[]
   OR?: Prisma.CertificateWhereInput[]
   NOT?: Prisma.CertificateWhereInput | Prisma.CertificateWhereInput[]
   userId?: Prisma.StringFilter<"Certificate"> | string
-  courseId?: Prisma.StringFilter<"Certificate"> | string
+  courseId?: Prisma.StringNullableFilter<"Certificate"> | string | null
+  careerPathId?: Prisma.StringNullableFilter<"Certificate"> | string | null
+  studentName?: Prisma.StringFilter<"Certificate"> | string
+  courseName?: Prisma.StringFilter<"Certificate"> | string
   achievementText?: Prisma.StringFilter<"Certificate"> | string
+  completionDate?: Prisma.DateTimeFilter<"Certificate"> | Date | string
+  progressPercent?: Prisma.IntFilter<"Certificate"> | number
+  assessmentResult?: Prisma.StringFilter<"Certificate"> | string
+  durationLabel?: Prisma.StringFilter<"Certificate"> | string
+  issuingAuthority?: Prisma.StringFilter<"Certificate"> | string
   issueDate?: Prisma.DateTimeFilter<"Certificate"> | Date | string
   verificationUrl?: Prisma.StringFilter<"Certificate"> | string
   status?: Prisma.StringFilter<"Certificate"> | string
+  revokedAt?: Prisma.DateTimeNullableFilter<"Certificate"> | Date | string | null
+  revocationReason?: Prisma.StringNullableFilter<"Certificate"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Certificate"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Certificate"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  course?: Prisma.XOR<Prisma.CourseScalarRelationFilter, Prisma.CourseWhereInput>
-}, "id">
+  course?: Prisma.XOR<Prisma.CourseNullableScalarRelationFilter, Prisma.CourseWhereInput> | null
+  careerPath?: Prisma.XOR<Prisma.CareerPathNullableScalarRelationFilter, Prisma.CareerPathWhereInput> | null
+}, "id" | "credentialId" | "userId_careerPathId" | "userId_courseId">
 
 export type CertificateOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  credentialId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  courseId?: Prisma.SortOrder
+  courseId?: Prisma.SortOrderInput | Prisma.SortOrder
+  careerPathId?: Prisma.SortOrderInput | Prisma.SortOrder
+  studentName?: Prisma.SortOrder
+  courseName?: Prisma.SortOrder
   achievementText?: Prisma.SortOrder
+  completionDate?: Prisma.SortOrder
+  progressPercent?: Prisma.SortOrder
+  assessmentResult?: Prisma.SortOrder
+  durationLabel?: Prisma.SortOrder
+  issuingAuthority?: Prisma.SortOrder
   issueDate?: Prisma.SortOrder
   verificationUrl?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  revokedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  revocationReason?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.CertificateCountOrderByAggregateInput
+  _avg?: Prisma.CertificateAvgOrderByAggregateInput
   _max?: Prisma.CertificateMaxOrderByAggregateInput
   _min?: Prisma.CertificateMinOrderByAggregateInput
+  _sum?: Prisma.CertificateSumOrderByAggregateInput
 }
 
 export type CertificateScalarWhereWithAggregatesInput = {
@@ -269,94 +431,181 @@ export type CertificateScalarWhereWithAggregatesInput = {
   OR?: Prisma.CertificateScalarWhereWithAggregatesInput[]
   NOT?: Prisma.CertificateScalarWhereWithAggregatesInput | Prisma.CertificateScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Certificate"> | string
+  credentialId?: Prisma.StringWithAggregatesFilter<"Certificate"> | string
   userId?: Prisma.StringWithAggregatesFilter<"Certificate"> | string
-  courseId?: Prisma.StringWithAggregatesFilter<"Certificate"> | string
+  courseId?: Prisma.StringNullableWithAggregatesFilter<"Certificate"> | string | null
+  careerPathId?: Prisma.StringNullableWithAggregatesFilter<"Certificate"> | string | null
+  studentName?: Prisma.StringWithAggregatesFilter<"Certificate"> | string
+  courseName?: Prisma.StringWithAggregatesFilter<"Certificate"> | string
   achievementText?: Prisma.StringWithAggregatesFilter<"Certificate"> | string
+  completionDate?: Prisma.DateTimeWithAggregatesFilter<"Certificate"> | Date | string
+  progressPercent?: Prisma.IntWithAggregatesFilter<"Certificate"> | number
+  assessmentResult?: Prisma.StringWithAggregatesFilter<"Certificate"> | string
+  durationLabel?: Prisma.StringWithAggregatesFilter<"Certificate"> | string
+  issuingAuthority?: Prisma.StringWithAggregatesFilter<"Certificate"> | string
   issueDate?: Prisma.DateTimeWithAggregatesFilter<"Certificate"> | Date | string
   verificationUrl?: Prisma.StringWithAggregatesFilter<"Certificate"> | string
   status?: Prisma.StringWithAggregatesFilter<"Certificate"> | string
+  revokedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Certificate"> | Date | string | null
+  revocationReason?: Prisma.StringNullableWithAggregatesFilter<"Certificate"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Certificate"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Certificate"> | Date | string
 }
 
 export type CertificateCreateInput = {
   id?: string
+  credentialId: string
+  studentName: string
+  courseName: string
   achievementText: string
+  completionDate?: Date | string
+  progressPercent?: number
+  assessmentResult: string
+  durationLabel: string
+  issuingAuthority?: string
   issueDate?: Date | string
   verificationUrl: string
-  status: string
+  status?: string
+  revokedAt?: Date | string | null
+  revocationReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutCertificatesInput
-  course: Prisma.CourseCreateNestedOneWithoutCertificatesInput
+  course?: Prisma.CourseCreateNestedOneWithoutCertificatesInput
+  careerPath?: Prisma.CareerPathCreateNestedOneWithoutCertificatesInput
 }
 
 export type CertificateUncheckedCreateInput = {
   id?: string
+  credentialId: string
   userId: string
-  courseId: string
+  courseId?: string | null
+  careerPathId?: string | null
+  studentName: string
+  courseName: string
   achievementText: string
+  completionDate?: Date | string
+  progressPercent?: number
+  assessmentResult: string
+  durationLabel: string
+  issuingAuthority?: string
   issueDate?: Date | string
   verificationUrl: string
-  status: string
+  status?: string
+  revokedAt?: Date | string | null
+  revocationReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type CertificateUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  credentialId?: Prisma.StringFieldUpdateOperationsInput | string
+  studentName?: Prisma.StringFieldUpdateOperationsInput | string
+  courseName?: Prisma.StringFieldUpdateOperationsInput | string
   achievementText?: Prisma.StringFieldUpdateOperationsInput | string
+  completionDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  progressPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  assessmentResult?: Prisma.StringFieldUpdateOperationsInput | string
+  durationLabel?: Prisma.StringFieldUpdateOperationsInput | string
+  issuingAuthority?: Prisma.StringFieldUpdateOperationsInput | string
   issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   verificationUrl?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  revocationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutCertificatesNestedInput
-  course?: Prisma.CourseUpdateOneRequiredWithoutCertificatesNestedInput
+  course?: Prisma.CourseUpdateOneWithoutCertificatesNestedInput
+  careerPath?: Prisma.CareerPathUpdateOneWithoutCertificatesNestedInput
 }
 
 export type CertificateUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  credentialId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  courseId?: Prisma.StringFieldUpdateOperationsInput | string
+  courseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  careerPathId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  studentName?: Prisma.StringFieldUpdateOperationsInput | string
+  courseName?: Prisma.StringFieldUpdateOperationsInput | string
   achievementText?: Prisma.StringFieldUpdateOperationsInput | string
+  completionDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  progressPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  assessmentResult?: Prisma.StringFieldUpdateOperationsInput | string
+  durationLabel?: Prisma.StringFieldUpdateOperationsInput | string
+  issuingAuthority?: Prisma.StringFieldUpdateOperationsInput | string
   issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   verificationUrl?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  revocationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type CertificateCreateManyInput = {
   id?: string
+  credentialId: string
   userId: string
-  courseId: string
+  courseId?: string | null
+  careerPathId?: string | null
+  studentName: string
+  courseName: string
   achievementText: string
+  completionDate?: Date | string
+  progressPercent?: number
+  assessmentResult: string
+  durationLabel: string
+  issuingAuthority?: string
   issueDate?: Date | string
   verificationUrl: string
-  status: string
+  status?: string
+  revokedAt?: Date | string | null
+  revocationReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type CertificateUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  credentialId?: Prisma.StringFieldUpdateOperationsInput | string
+  studentName?: Prisma.StringFieldUpdateOperationsInput | string
+  courseName?: Prisma.StringFieldUpdateOperationsInput | string
   achievementText?: Prisma.StringFieldUpdateOperationsInput | string
+  completionDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  progressPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  assessmentResult?: Prisma.StringFieldUpdateOperationsInput | string
+  durationLabel?: Prisma.StringFieldUpdateOperationsInput | string
+  issuingAuthority?: Prisma.StringFieldUpdateOperationsInput | string
   issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   verificationUrl?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  revocationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type CertificateUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  credentialId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  courseId?: Prisma.StringFieldUpdateOperationsInput | string
+  courseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  careerPathId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  studentName?: Prisma.StringFieldUpdateOperationsInput | string
+  courseName?: Prisma.StringFieldUpdateOperationsInput | string
   achievementText?: Prisma.StringFieldUpdateOperationsInput | string
+  completionDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  progressPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  assessmentResult?: Prisma.StringFieldUpdateOperationsInput | string
+  durationLabel?: Prisma.StringFieldUpdateOperationsInput | string
+  issuingAuthority?: Prisma.StringFieldUpdateOperationsInput | string
   issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   verificationUrl?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  revocationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -371,40 +620,91 @@ export type CertificateOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type CertificateUserIdCareerPathIdCompoundUniqueInput = {
+  userId: string
+  careerPathId: string
+}
+
+export type CertificateUserIdCourseIdCompoundUniqueInput = {
+  userId: string
+  courseId: string
+}
+
 export type CertificateCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  credentialId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   courseId?: Prisma.SortOrder
+  careerPathId?: Prisma.SortOrder
+  studentName?: Prisma.SortOrder
+  courseName?: Prisma.SortOrder
   achievementText?: Prisma.SortOrder
+  completionDate?: Prisma.SortOrder
+  progressPercent?: Prisma.SortOrder
+  assessmentResult?: Prisma.SortOrder
+  durationLabel?: Prisma.SortOrder
+  issuingAuthority?: Prisma.SortOrder
   issueDate?: Prisma.SortOrder
   verificationUrl?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  revokedAt?: Prisma.SortOrder
+  revocationReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
+export type CertificateAvgOrderByAggregateInput = {
+  progressPercent?: Prisma.SortOrder
+}
+
 export type CertificateMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  credentialId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   courseId?: Prisma.SortOrder
+  careerPathId?: Prisma.SortOrder
+  studentName?: Prisma.SortOrder
+  courseName?: Prisma.SortOrder
   achievementText?: Prisma.SortOrder
+  completionDate?: Prisma.SortOrder
+  progressPercent?: Prisma.SortOrder
+  assessmentResult?: Prisma.SortOrder
+  durationLabel?: Prisma.SortOrder
+  issuingAuthority?: Prisma.SortOrder
   issueDate?: Prisma.SortOrder
   verificationUrl?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  revokedAt?: Prisma.SortOrder
+  revocationReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type CertificateMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  credentialId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   courseId?: Prisma.SortOrder
+  careerPathId?: Prisma.SortOrder
+  studentName?: Prisma.SortOrder
+  courseName?: Prisma.SortOrder
   achievementText?: Prisma.SortOrder
+  completionDate?: Prisma.SortOrder
+  progressPercent?: Prisma.SortOrder
+  assessmentResult?: Prisma.SortOrder
+  durationLabel?: Prisma.SortOrder
+  issuingAuthority?: Prisma.SortOrder
   issueDate?: Prisma.SortOrder
   verificationUrl?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  revokedAt?: Prisma.SortOrder
+  revocationReason?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type CertificateSumOrderByAggregateInput = {
+  progressPercent?: Prisma.SortOrder
 }
 
 export type CertificateCreateNestedManyWithoutUserInput = {
@@ -446,6 +746,48 @@ export type CertificateUncheckedUpdateManyWithoutUserNestedInput = {
   connect?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
   update?: Prisma.CertificateUpdateWithWhereUniqueWithoutUserInput | Prisma.CertificateUpdateWithWhereUniqueWithoutUserInput[]
   updateMany?: Prisma.CertificateUpdateManyWithWhereWithoutUserInput | Prisma.CertificateUpdateManyWithWhereWithoutUserInput[]
+  deleteMany?: Prisma.CertificateScalarWhereInput | Prisma.CertificateScalarWhereInput[]
+}
+
+export type CertificateCreateNestedManyWithoutCareerPathInput = {
+  create?: Prisma.XOR<Prisma.CertificateCreateWithoutCareerPathInput, Prisma.CertificateUncheckedCreateWithoutCareerPathInput> | Prisma.CertificateCreateWithoutCareerPathInput[] | Prisma.CertificateUncheckedCreateWithoutCareerPathInput[]
+  connectOrCreate?: Prisma.CertificateCreateOrConnectWithoutCareerPathInput | Prisma.CertificateCreateOrConnectWithoutCareerPathInput[]
+  createMany?: Prisma.CertificateCreateManyCareerPathInputEnvelope
+  connect?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+}
+
+export type CertificateUncheckedCreateNestedManyWithoutCareerPathInput = {
+  create?: Prisma.XOR<Prisma.CertificateCreateWithoutCareerPathInput, Prisma.CertificateUncheckedCreateWithoutCareerPathInput> | Prisma.CertificateCreateWithoutCareerPathInput[] | Prisma.CertificateUncheckedCreateWithoutCareerPathInput[]
+  connectOrCreate?: Prisma.CertificateCreateOrConnectWithoutCareerPathInput | Prisma.CertificateCreateOrConnectWithoutCareerPathInput[]
+  createMany?: Prisma.CertificateCreateManyCareerPathInputEnvelope
+  connect?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+}
+
+export type CertificateUpdateManyWithoutCareerPathNestedInput = {
+  create?: Prisma.XOR<Prisma.CertificateCreateWithoutCareerPathInput, Prisma.CertificateUncheckedCreateWithoutCareerPathInput> | Prisma.CertificateCreateWithoutCareerPathInput[] | Prisma.CertificateUncheckedCreateWithoutCareerPathInput[]
+  connectOrCreate?: Prisma.CertificateCreateOrConnectWithoutCareerPathInput | Prisma.CertificateCreateOrConnectWithoutCareerPathInput[]
+  upsert?: Prisma.CertificateUpsertWithWhereUniqueWithoutCareerPathInput | Prisma.CertificateUpsertWithWhereUniqueWithoutCareerPathInput[]
+  createMany?: Prisma.CertificateCreateManyCareerPathInputEnvelope
+  set?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+  disconnect?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+  delete?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+  connect?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+  update?: Prisma.CertificateUpdateWithWhereUniqueWithoutCareerPathInput | Prisma.CertificateUpdateWithWhereUniqueWithoutCareerPathInput[]
+  updateMany?: Prisma.CertificateUpdateManyWithWhereWithoutCareerPathInput | Prisma.CertificateUpdateManyWithWhereWithoutCareerPathInput[]
+  deleteMany?: Prisma.CertificateScalarWhereInput | Prisma.CertificateScalarWhereInput[]
+}
+
+export type CertificateUncheckedUpdateManyWithoutCareerPathNestedInput = {
+  create?: Prisma.XOR<Prisma.CertificateCreateWithoutCareerPathInput, Prisma.CertificateUncheckedCreateWithoutCareerPathInput> | Prisma.CertificateCreateWithoutCareerPathInput[] | Prisma.CertificateUncheckedCreateWithoutCareerPathInput[]
+  connectOrCreate?: Prisma.CertificateCreateOrConnectWithoutCareerPathInput | Prisma.CertificateCreateOrConnectWithoutCareerPathInput[]
+  upsert?: Prisma.CertificateUpsertWithWhereUniqueWithoutCareerPathInput | Prisma.CertificateUpsertWithWhereUniqueWithoutCareerPathInput[]
+  createMany?: Prisma.CertificateCreateManyCareerPathInputEnvelope
+  set?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+  disconnect?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+  delete?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+  connect?: Prisma.CertificateWhereUniqueInput | Prisma.CertificateWhereUniqueInput[]
+  update?: Prisma.CertificateUpdateWithWhereUniqueWithoutCareerPathInput | Prisma.CertificateUpdateWithWhereUniqueWithoutCareerPathInput[]
+  updateMany?: Prisma.CertificateUpdateManyWithWhereWithoutCareerPathInput | Prisma.CertificateUpdateManyWithWhereWithoutCareerPathInput[]
   deleteMany?: Prisma.CertificateScalarWhereInput | Prisma.CertificateScalarWhereInput[]
 }
 
@@ -493,22 +835,44 @@ export type CertificateUncheckedUpdateManyWithoutCourseNestedInput = {
 
 export type CertificateCreateWithoutUserInput = {
   id?: string
+  credentialId: string
+  studentName: string
+  courseName: string
   achievementText: string
+  completionDate?: Date | string
+  progressPercent?: number
+  assessmentResult: string
+  durationLabel: string
+  issuingAuthority?: string
   issueDate?: Date | string
   verificationUrl: string
-  status: string
+  status?: string
+  revokedAt?: Date | string | null
+  revocationReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  course: Prisma.CourseCreateNestedOneWithoutCertificatesInput
+  course?: Prisma.CourseCreateNestedOneWithoutCertificatesInput
+  careerPath?: Prisma.CareerPathCreateNestedOneWithoutCertificatesInput
 }
 
 export type CertificateUncheckedCreateWithoutUserInput = {
   id?: string
-  courseId: string
+  credentialId: string
+  courseId?: string | null
+  careerPathId?: string | null
+  studentName: string
+  courseName: string
   achievementText: string
+  completionDate?: Date | string
+  progressPercent?: number
+  assessmentResult: string
+  durationLabel: string
+  issuingAuthority?: string
   issueDate?: Date | string
   verificationUrl: string
-  status: string
+  status?: string
+  revokedAt?: Date | string | null
+  revocationReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -544,34 +908,137 @@ export type CertificateScalarWhereInput = {
   OR?: Prisma.CertificateScalarWhereInput[]
   NOT?: Prisma.CertificateScalarWhereInput | Prisma.CertificateScalarWhereInput[]
   id?: Prisma.StringFilter<"Certificate"> | string
+  credentialId?: Prisma.StringFilter<"Certificate"> | string
   userId?: Prisma.StringFilter<"Certificate"> | string
-  courseId?: Prisma.StringFilter<"Certificate"> | string
+  courseId?: Prisma.StringNullableFilter<"Certificate"> | string | null
+  careerPathId?: Prisma.StringNullableFilter<"Certificate"> | string | null
+  studentName?: Prisma.StringFilter<"Certificate"> | string
+  courseName?: Prisma.StringFilter<"Certificate"> | string
   achievementText?: Prisma.StringFilter<"Certificate"> | string
+  completionDate?: Prisma.DateTimeFilter<"Certificate"> | Date | string
+  progressPercent?: Prisma.IntFilter<"Certificate"> | number
+  assessmentResult?: Prisma.StringFilter<"Certificate"> | string
+  durationLabel?: Prisma.StringFilter<"Certificate"> | string
+  issuingAuthority?: Prisma.StringFilter<"Certificate"> | string
   issueDate?: Prisma.DateTimeFilter<"Certificate"> | Date | string
   verificationUrl?: Prisma.StringFilter<"Certificate"> | string
   status?: Prisma.StringFilter<"Certificate"> | string
+  revokedAt?: Prisma.DateTimeNullableFilter<"Certificate"> | Date | string | null
+  revocationReason?: Prisma.StringNullableFilter<"Certificate"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Certificate"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Certificate"> | Date | string
 }
 
-export type CertificateCreateWithoutCourseInput = {
+export type CertificateCreateWithoutCareerPathInput = {
   id?: string
+  credentialId: string
+  studentName: string
+  courseName: string
   achievementText: string
+  completionDate?: Date | string
+  progressPercent?: number
+  assessmentResult: string
+  durationLabel: string
+  issuingAuthority?: string
   issueDate?: Date | string
   verificationUrl: string
-  status: string
+  status?: string
+  revokedAt?: Date | string | null
+  revocationReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutCertificatesInput
+  course?: Prisma.CourseCreateNestedOneWithoutCertificatesInput
+}
+
+export type CertificateUncheckedCreateWithoutCareerPathInput = {
+  id?: string
+  credentialId: string
+  userId: string
+  courseId?: string | null
+  studentName: string
+  courseName: string
+  achievementText: string
+  completionDate?: Date | string
+  progressPercent?: number
+  assessmentResult: string
+  durationLabel: string
+  issuingAuthority?: string
+  issueDate?: Date | string
+  verificationUrl: string
+  status?: string
+  revokedAt?: Date | string | null
+  revocationReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type CertificateCreateOrConnectWithoutCareerPathInput = {
+  where: Prisma.CertificateWhereUniqueInput
+  create: Prisma.XOR<Prisma.CertificateCreateWithoutCareerPathInput, Prisma.CertificateUncheckedCreateWithoutCareerPathInput>
+}
+
+export type CertificateCreateManyCareerPathInputEnvelope = {
+  data: Prisma.CertificateCreateManyCareerPathInput | Prisma.CertificateCreateManyCareerPathInput[]
+  skipDuplicates?: boolean
+}
+
+export type CertificateUpsertWithWhereUniqueWithoutCareerPathInput = {
+  where: Prisma.CertificateWhereUniqueInput
+  update: Prisma.XOR<Prisma.CertificateUpdateWithoutCareerPathInput, Prisma.CertificateUncheckedUpdateWithoutCareerPathInput>
+  create: Prisma.XOR<Prisma.CertificateCreateWithoutCareerPathInput, Prisma.CertificateUncheckedCreateWithoutCareerPathInput>
+}
+
+export type CertificateUpdateWithWhereUniqueWithoutCareerPathInput = {
+  where: Prisma.CertificateWhereUniqueInput
+  data: Prisma.XOR<Prisma.CertificateUpdateWithoutCareerPathInput, Prisma.CertificateUncheckedUpdateWithoutCareerPathInput>
+}
+
+export type CertificateUpdateManyWithWhereWithoutCareerPathInput = {
+  where: Prisma.CertificateScalarWhereInput
+  data: Prisma.XOR<Prisma.CertificateUpdateManyMutationInput, Prisma.CertificateUncheckedUpdateManyWithoutCareerPathInput>
+}
+
+export type CertificateCreateWithoutCourseInput = {
+  id?: string
+  credentialId: string
+  studentName: string
+  courseName: string
+  achievementText: string
+  completionDate?: Date | string
+  progressPercent?: number
+  assessmentResult: string
+  durationLabel: string
+  issuingAuthority?: string
+  issueDate?: Date | string
+  verificationUrl: string
+  status?: string
+  revokedAt?: Date | string | null
+  revocationReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutCertificatesInput
+  careerPath?: Prisma.CareerPathCreateNestedOneWithoutCertificatesInput
 }
 
 export type CertificateUncheckedCreateWithoutCourseInput = {
   id?: string
+  credentialId: string
   userId: string
+  careerPathId?: string | null
+  studentName: string
+  courseName: string
   achievementText: string
+  completionDate?: Date | string
+  progressPercent?: number
+  assessmentResult: string
+  durationLabel: string
+  issuingAuthority?: string
   issueDate?: Date | string
   verificationUrl: string
-  status: string
+  status?: string
+  revokedAt?: Date | string | null
+  revocationReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -604,88 +1071,264 @@ export type CertificateUpdateManyWithWhereWithoutCourseInput = {
 
 export type CertificateCreateManyUserInput = {
   id?: string
-  courseId: string
+  credentialId: string
+  courseId?: string | null
+  careerPathId?: string | null
+  studentName: string
+  courseName: string
   achievementText: string
+  completionDate?: Date | string
+  progressPercent?: number
+  assessmentResult: string
+  durationLabel: string
+  issuingAuthority?: string
   issueDate?: Date | string
   verificationUrl: string
-  status: string
+  status?: string
+  revokedAt?: Date | string | null
+  revocationReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type CertificateUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  credentialId?: Prisma.StringFieldUpdateOperationsInput | string
+  studentName?: Prisma.StringFieldUpdateOperationsInput | string
+  courseName?: Prisma.StringFieldUpdateOperationsInput | string
   achievementText?: Prisma.StringFieldUpdateOperationsInput | string
+  completionDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  progressPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  assessmentResult?: Prisma.StringFieldUpdateOperationsInput | string
+  durationLabel?: Prisma.StringFieldUpdateOperationsInput | string
+  issuingAuthority?: Prisma.StringFieldUpdateOperationsInput | string
   issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   verificationUrl?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  revocationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  course?: Prisma.CourseUpdateOneRequiredWithoutCertificatesNestedInput
+  course?: Prisma.CourseUpdateOneWithoutCertificatesNestedInput
+  careerPath?: Prisma.CareerPathUpdateOneWithoutCertificatesNestedInput
 }
 
 export type CertificateUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  courseId?: Prisma.StringFieldUpdateOperationsInput | string
+  credentialId?: Prisma.StringFieldUpdateOperationsInput | string
+  courseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  careerPathId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  studentName?: Prisma.StringFieldUpdateOperationsInput | string
+  courseName?: Prisma.StringFieldUpdateOperationsInput | string
   achievementText?: Prisma.StringFieldUpdateOperationsInput | string
+  completionDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  progressPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  assessmentResult?: Prisma.StringFieldUpdateOperationsInput | string
+  durationLabel?: Prisma.StringFieldUpdateOperationsInput | string
+  issuingAuthority?: Prisma.StringFieldUpdateOperationsInput | string
   issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   verificationUrl?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  revocationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type CertificateUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  courseId?: Prisma.StringFieldUpdateOperationsInput | string
+  credentialId?: Prisma.StringFieldUpdateOperationsInput | string
+  courseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  careerPathId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  studentName?: Prisma.StringFieldUpdateOperationsInput | string
+  courseName?: Prisma.StringFieldUpdateOperationsInput | string
   achievementText?: Prisma.StringFieldUpdateOperationsInput | string
+  completionDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  progressPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  assessmentResult?: Prisma.StringFieldUpdateOperationsInput | string
+  durationLabel?: Prisma.StringFieldUpdateOperationsInput | string
+  issuingAuthority?: Prisma.StringFieldUpdateOperationsInput | string
   issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   verificationUrl?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  revocationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type CertificateCreateManyCareerPathInput = {
+  id?: string
+  credentialId: string
+  userId: string
+  courseId?: string | null
+  studentName: string
+  courseName: string
+  achievementText: string
+  completionDate?: Date | string
+  progressPercent?: number
+  assessmentResult: string
+  durationLabel: string
+  issuingAuthority?: string
+  issueDate?: Date | string
+  verificationUrl: string
+  status?: string
+  revokedAt?: Date | string | null
+  revocationReason?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type CertificateUpdateWithoutCareerPathInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  credentialId?: Prisma.StringFieldUpdateOperationsInput | string
+  studentName?: Prisma.StringFieldUpdateOperationsInput | string
+  courseName?: Prisma.StringFieldUpdateOperationsInput | string
+  achievementText?: Prisma.StringFieldUpdateOperationsInput | string
+  completionDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  progressPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  assessmentResult?: Prisma.StringFieldUpdateOperationsInput | string
+  durationLabel?: Prisma.StringFieldUpdateOperationsInput | string
+  issuingAuthority?: Prisma.StringFieldUpdateOperationsInput | string
+  issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  verificationUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  revocationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutCertificatesNestedInput
+  course?: Prisma.CourseUpdateOneWithoutCertificatesNestedInput
+}
+
+export type CertificateUncheckedUpdateWithoutCareerPathInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  credentialId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  courseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  studentName?: Prisma.StringFieldUpdateOperationsInput | string
+  courseName?: Prisma.StringFieldUpdateOperationsInput | string
+  achievementText?: Prisma.StringFieldUpdateOperationsInput | string
+  completionDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  progressPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  assessmentResult?: Prisma.StringFieldUpdateOperationsInput | string
+  durationLabel?: Prisma.StringFieldUpdateOperationsInput | string
+  issuingAuthority?: Prisma.StringFieldUpdateOperationsInput | string
+  issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  verificationUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  revocationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type CertificateUncheckedUpdateManyWithoutCareerPathInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  credentialId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  courseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  studentName?: Prisma.StringFieldUpdateOperationsInput | string
+  courseName?: Prisma.StringFieldUpdateOperationsInput | string
+  achievementText?: Prisma.StringFieldUpdateOperationsInput | string
+  completionDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  progressPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  assessmentResult?: Prisma.StringFieldUpdateOperationsInput | string
+  durationLabel?: Prisma.StringFieldUpdateOperationsInput | string
+  issuingAuthority?: Prisma.StringFieldUpdateOperationsInput | string
+  issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  verificationUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  revocationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type CertificateCreateManyCourseInput = {
   id?: string
+  credentialId: string
   userId: string
+  careerPathId?: string | null
+  studentName: string
+  courseName: string
   achievementText: string
+  completionDate?: Date | string
+  progressPercent?: number
+  assessmentResult: string
+  durationLabel: string
+  issuingAuthority?: string
   issueDate?: Date | string
   verificationUrl: string
-  status: string
+  status?: string
+  revokedAt?: Date | string | null
+  revocationReason?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type CertificateUpdateWithoutCourseInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  credentialId?: Prisma.StringFieldUpdateOperationsInput | string
+  studentName?: Prisma.StringFieldUpdateOperationsInput | string
+  courseName?: Prisma.StringFieldUpdateOperationsInput | string
   achievementText?: Prisma.StringFieldUpdateOperationsInput | string
+  completionDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  progressPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  assessmentResult?: Prisma.StringFieldUpdateOperationsInput | string
+  durationLabel?: Prisma.StringFieldUpdateOperationsInput | string
+  issuingAuthority?: Prisma.StringFieldUpdateOperationsInput | string
   issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   verificationUrl?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  revocationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutCertificatesNestedInput
+  careerPath?: Prisma.CareerPathUpdateOneWithoutCertificatesNestedInput
 }
 
 export type CertificateUncheckedUpdateWithoutCourseInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  credentialId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  careerPathId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  studentName?: Prisma.StringFieldUpdateOperationsInput | string
+  courseName?: Prisma.StringFieldUpdateOperationsInput | string
   achievementText?: Prisma.StringFieldUpdateOperationsInput | string
+  completionDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  progressPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  assessmentResult?: Prisma.StringFieldUpdateOperationsInput | string
+  durationLabel?: Prisma.StringFieldUpdateOperationsInput | string
+  issuingAuthority?: Prisma.StringFieldUpdateOperationsInput | string
   issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   verificationUrl?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  revocationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type CertificateUncheckedUpdateManyWithoutCourseInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  credentialId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  careerPathId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  studentName?: Prisma.StringFieldUpdateOperationsInput | string
+  courseName?: Prisma.StringFieldUpdateOperationsInput | string
   achievementText?: Prisma.StringFieldUpdateOperationsInput | string
+  completionDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  progressPercent?: Prisma.IntFieldUpdateOperationsInput | number
+  assessmentResult?: Prisma.StringFieldUpdateOperationsInput | string
+  durationLabel?: Prisma.StringFieldUpdateOperationsInput | string
+  issuingAuthority?: Prisma.StringFieldUpdateOperationsInput | string
   issueDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   verificationUrl?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  revocationReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -694,86 +1337,148 @@ export type CertificateUncheckedUpdateManyWithoutCourseInput = {
 
 export type CertificateSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  credentialId?: boolean
   userId?: boolean
   courseId?: boolean
+  careerPathId?: boolean
+  studentName?: boolean
+  courseName?: boolean
   achievementText?: boolean
+  completionDate?: boolean
+  progressPercent?: boolean
+  assessmentResult?: boolean
+  durationLabel?: boolean
+  issuingAuthority?: boolean
   issueDate?: boolean
   verificationUrl?: boolean
   status?: boolean
+  revokedAt?: boolean
+  revocationReason?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
+  course?: boolean | Prisma.Certificate$courseArgs<ExtArgs>
+  careerPath?: boolean | Prisma.Certificate$careerPathArgs<ExtArgs>
 }, ExtArgs["result"]["certificate"]>
 
 export type CertificateSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  credentialId?: boolean
   userId?: boolean
   courseId?: boolean
+  careerPathId?: boolean
+  studentName?: boolean
+  courseName?: boolean
   achievementText?: boolean
+  completionDate?: boolean
+  progressPercent?: boolean
+  assessmentResult?: boolean
+  durationLabel?: boolean
+  issuingAuthority?: boolean
   issueDate?: boolean
   verificationUrl?: boolean
   status?: boolean
+  revokedAt?: boolean
+  revocationReason?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
+  course?: boolean | Prisma.Certificate$courseArgs<ExtArgs>
+  careerPath?: boolean | Prisma.Certificate$careerPathArgs<ExtArgs>
 }, ExtArgs["result"]["certificate"]>
 
 export type CertificateSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  credentialId?: boolean
   userId?: boolean
   courseId?: boolean
+  careerPathId?: boolean
+  studentName?: boolean
+  courseName?: boolean
   achievementText?: boolean
+  completionDate?: boolean
+  progressPercent?: boolean
+  assessmentResult?: boolean
+  durationLabel?: boolean
+  issuingAuthority?: boolean
   issueDate?: boolean
   verificationUrl?: boolean
   status?: boolean
+  revokedAt?: boolean
+  revocationReason?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
+  course?: boolean | Prisma.Certificate$courseArgs<ExtArgs>
+  careerPath?: boolean | Prisma.Certificate$careerPathArgs<ExtArgs>
 }, ExtArgs["result"]["certificate"]>
 
 export type CertificateSelectScalar = {
   id?: boolean
+  credentialId?: boolean
   userId?: boolean
   courseId?: boolean
+  careerPathId?: boolean
+  studentName?: boolean
+  courseName?: boolean
   achievementText?: boolean
+  completionDate?: boolean
+  progressPercent?: boolean
+  assessmentResult?: boolean
+  durationLabel?: boolean
+  issuingAuthority?: boolean
   issueDate?: boolean
   verificationUrl?: boolean
   status?: boolean
+  revokedAt?: boolean
+  revocationReason?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type CertificateOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "courseId" | "achievementText" | "issueDate" | "verificationUrl" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["certificate"]>
+export type CertificateOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "credentialId" | "userId" | "courseId" | "careerPathId" | "studentName" | "courseName" | "achievementText" | "completionDate" | "progressPercent" | "assessmentResult" | "durationLabel" | "issuingAuthority" | "issueDate" | "verificationUrl" | "status" | "revokedAt" | "revocationReason" | "createdAt" | "updatedAt", ExtArgs["result"]["certificate"]>
 export type CertificateInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
+  course?: boolean | Prisma.Certificate$courseArgs<ExtArgs>
+  careerPath?: boolean | Prisma.Certificate$careerPathArgs<ExtArgs>
 }
 export type CertificateIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
+  course?: boolean | Prisma.Certificate$courseArgs<ExtArgs>
+  careerPath?: boolean | Prisma.Certificate$careerPathArgs<ExtArgs>
 }
 export type CertificateIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  course?: boolean | Prisma.CourseDefaultArgs<ExtArgs>
+  course?: boolean | Prisma.Certificate$courseArgs<ExtArgs>
+  careerPath?: boolean | Prisma.Certificate$careerPathArgs<ExtArgs>
 }
 
 export type $CertificatePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Certificate"
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
-    course: Prisma.$CoursePayload<ExtArgs>
+    course: Prisma.$CoursePayload<ExtArgs> | null
+    careerPath: Prisma.$CareerPathPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
+    credentialId: string
     userId: string
-    courseId: string
+    courseId: string | null
+    careerPathId: string | null
+    studentName: string
+    courseName: string
     achievementText: string
+    completionDate: Date
+    progressPercent: number
+    assessmentResult: string
+    durationLabel: string
+    issuingAuthority: string
     issueDate: Date
     verificationUrl: string
     status: string
+    revokedAt: Date | null
+    revocationReason: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["certificate"]>
@@ -1171,7 +1876,8 @@ readonly fields: CertificateFieldRefs;
 export interface Prisma__CertificateClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  course<T extends Prisma.CourseDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CourseDefaultArgs<ExtArgs>>): Prisma.Prisma__CourseClient<runtime.Types.Result.GetResult<Prisma.$CoursePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  course<T extends Prisma.Certificate$courseArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Certificate$courseArgs<ExtArgs>>): Prisma.Prisma__CourseClient<runtime.Types.Result.GetResult<Prisma.$CoursePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  careerPath<T extends Prisma.Certificate$careerPathArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Certificate$careerPathArgs<ExtArgs>>): Prisma.Prisma__CareerPathClient<runtime.Types.Result.GetResult<Prisma.$CareerPathPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1202,12 +1908,23 @@ export interface Prisma__CertificateClient<T, Null = never, ExtArgs extends runt
  */
 export interface CertificateFieldRefs {
   readonly id: Prisma.FieldRef<"Certificate", 'String'>
+  readonly credentialId: Prisma.FieldRef<"Certificate", 'String'>
   readonly userId: Prisma.FieldRef<"Certificate", 'String'>
   readonly courseId: Prisma.FieldRef<"Certificate", 'String'>
+  readonly careerPathId: Prisma.FieldRef<"Certificate", 'String'>
+  readonly studentName: Prisma.FieldRef<"Certificate", 'String'>
+  readonly courseName: Prisma.FieldRef<"Certificate", 'String'>
   readonly achievementText: Prisma.FieldRef<"Certificate", 'String'>
+  readonly completionDate: Prisma.FieldRef<"Certificate", 'DateTime'>
+  readonly progressPercent: Prisma.FieldRef<"Certificate", 'Int'>
+  readonly assessmentResult: Prisma.FieldRef<"Certificate", 'String'>
+  readonly durationLabel: Prisma.FieldRef<"Certificate", 'String'>
+  readonly issuingAuthority: Prisma.FieldRef<"Certificate", 'String'>
   readonly issueDate: Prisma.FieldRef<"Certificate", 'DateTime'>
   readonly verificationUrl: Prisma.FieldRef<"Certificate", 'String'>
   readonly status: Prisma.FieldRef<"Certificate", 'String'>
+  readonly revokedAt: Prisma.FieldRef<"Certificate", 'DateTime'>
+  readonly revocationReason: Prisma.FieldRef<"Certificate", 'String'>
   readonly createdAt: Prisma.FieldRef<"Certificate", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Certificate", 'DateTime'>
 }
@@ -1608,6 +2325,44 @@ export type CertificateDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Limit how many Certificates to delete.
    */
   limit?: number
+}
+
+/**
+ * Certificate.course
+ */
+export type Certificate$courseArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Course
+   */
+  select?: Prisma.CourseSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Course
+   */
+  omit?: Prisma.CourseOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CourseInclude<ExtArgs> | null
+  where?: Prisma.CourseWhereInput
+}
+
+/**
+ * Certificate.careerPath
+ */
+export type Certificate$careerPathArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CareerPath
+   */
+  select?: Prisma.CareerPathSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CareerPath
+   */
+  omit?: Prisma.CareerPathOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CareerPathInclude<ExtArgs> | null
+  where?: Prisma.CareerPathWhereInput
 }
 
 /**

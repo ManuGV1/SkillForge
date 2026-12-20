@@ -21,6 +21,8 @@ export interface InterviewConfig {
 export interface PrivateResumeSnapshot {
   source: "saved" | "upload" | "none";
   title: string | null;
+  candidateName?: string | null;
+  hasExtractedText?: boolean;
   summaryText: string;
 }
 
@@ -30,6 +32,7 @@ export interface InterviewTurnMessage {
   content: string;
   createdAt: string;
   questionNumber?: number;
+  isIntroduction?: boolean;
   ragSources?: RagSourceReference[];
 }
 
@@ -120,8 +123,122 @@ export async function loadPrivateResumeSnapshot(
   return {
     source: "saved",
     title: resume.title || "SkillForge Technical Resume",
+    candidateName: extractCandidateNameFromText(resume.fullName ?? "") ?? null,
+    hasExtractedText: true,
     summaryText: sections.join("\n").slice(0, 3200),
   };
+}
+
+const NON_NAME_HEADER_RE =
+  /\b(resume|curriculum|vitae|cv|profile|summary|objective|education|experience|skills|projects|certifications|achievements|contact|address|phone|email|mobile|tel|linkedin|github|portfolio|software|engineer|developer|intern|fresher|student|analyst|architect|consultant|b\.?\s?tech|m\.?\s?tech|b\.?\s?e|bca|mca|bsc|msc|university|college|institute)\b/i;
+
+function toTitleCaseName(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((part) => {
+      if (part.length <= 2 && part.endsWith(".")) {
+        return part.toUpperCase();
+      }
+      return part.charAt(0).toUpperCase() + part.slice(1).toLowerCase();
+    })
+    .join(" ");
+}
+
+function isLikelyPersonName(candidate: string): boolean {
+  const cleaned = candidate.trim().replace(/\s+/g, " ");
+  if (cleaned.length < 2 || cleaned.length > 42) return false;
+  if (/[@\d:/\\|_+=*[\]{}()<>]/.test(cleaned)) return false;
+  if (/\.(com|in|org|io|net|dev|edu)\b/i.test(cleaned)) return false;
+  if (NON_NAME_HEADER_RE.test(cleaned)) return false;
+
+  const words = cleaned.split(" ");
+  if (words.length < 1 || words.length > 4) return false;
+
+  for (const word of words) {
+    if (!/^[A-Za-z][A-Za-z'.-]{0,19}$/.test(word)) return false;
+    if (word.replace(/[^A-Za-z]/g, "").length < 2 && words.length === 1) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * Conservatively extract the candidate's name from raw resume text.
+ * Returns null when uncertain so IRIS never guesses a name.
+ */
+export function extractCandidateNameFromText(rawText: string): string | null {
+  const trimmed = rawText.trim();
+  if (!trimmed) return null;
+
+  const lines = trimmed
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .slice(0, 8);
+
+  for (const line of lines) {
+    const labeledMatch = line.match(
+      /^(?:candidate\s+)?name\s*[:\-]\s*(.+)$/i
+    );
+    if (labeledMatch?.[1]) {
+      const val = labeledMatch[1].split(/[|,;]/)[0]?.trim() ?? "";
+      if (isLikelyPersonName(val)) {
+        return toTitleCaseName(val);
+      }
+      continue;
+    }
+
+    const firstSegment = line.split(/[|•·—–]/)[0]?.trim() ?? "";
+    if (isLikelyPersonName(firstSegment)) {
+      return toTitleCaseName(firstSegment);
+    }
+  }
+
+  // Fallback for single-line / space-collapsed PDF text: check leading tokens before email/phone
+  const beforeContact = trimmed
+    .split(/(?:\s+[|•·]\s+|\S+@\S+|\+?\d[\d\s-]{6,})/)[0]
+    ?.trim();
+  if (beforeContact && beforeContact.split(/\s+/).length <= 3) {
+    if (isLikelyPersonName(beforeContact)) {
+      return toTitleCaseName(beforeContact);
+    }
+  }
+
+  return null;
+}
+
+export function getGreetingFirstName(fullName?: string | null): string | null {
+  if (!fullName) return null;
+  const first = fullName.trim().split(/\s+/)[0] ?? "";
+  if (!/^[A-Za-z][A-Za-z'.-]{1,19}$/.test(first)) return null;
+  return first.charAt(0).toUpperCase() + first.slice(1).toLowerCase();
+}
+
+export function buildIrisIntroduction(
+  config: InterviewConfig,
+  resume: PrivateResumeSnapshot | null
+): string {
+  const firstName = getGreetingFirstName(resume?.candidateName);
+  const greeting = firstName ? `Hi ${firstName}!` : "Hello!";
+  const interviewerRole =
+    config.interviewType === "hr" ? "AI HR interviewer" : "AI interviewer";
+
+  const hasVerifiedResumeText = Boolean(
+    resume &&
+      resume.source !== "none" &&
+      (resume.hasExtractedText !== undefined
+        ? resume.hasExtractedText
+        : resume.summaryText.trim().length > 0 &&
+          !resume.summaryText.includes("raw file text was not extracted"))
+  );
+
+  if (hasVerifiedResumeText) {
+    return `${greeting} Welcome to your interview session. How are you doing today? I'm IRIS, your ${interviewerRole}. I've reviewed your resume, and I'll guide you through today's interview based on your skills, projects, and experience. Are you ready to begin?`;
+  }
+
+  return `${greeting} Welcome to your interview session. How are you doing today? I'm IRIS, your ${interviewerRole}. I'll guide you through today's ${config.jobRole || "interview"} session with tailored questions and feedback. Are you ready to begin?`;
 }
 
 export function buildUploadedResumeSnapshot(
@@ -129,10 +246,16 @@ export function buildUploadedResumeSnapshot(
   rawText?: string | null
 ): PrivateResumeSnapshot {
   const cleanText = (rawText ?? "").trim().slice(0, 3500);
+  const hasExtractedText = cleanText.length > 0;
+  const candidateName = hasExtractedText
+    ? extractCandidateNameFromText(cleanText)
+    : null;
   return {
     source: "upload",
     title: fileName.trim().slice(0, 120) || "Uploaded Resume",
-    summaryText: cleanText
+    candidateName,
+    hasExtractedText,
+    summaryText: hasExtractedText
       ? `Uploaded Resume (${fileName}):\n${cleanText}`
       : `Candidate attached resume file "${fileName}". Note: raw file text was not extracted on this upload, so ask about their key projects, skills, and role fit.`,
   };
@@ -228,7 +351,7 @@ function buildFallbackQuestion(config: InterviewConfig, questionNumber: number):
       : `What was the hardest technical bug or tradeoff you encountered in that project, and how did you resolve it?`;
   }
   return questionNumber === 1
-    ? `Welcome to your ${role} interview. To get started, tell me about a technical project or problem you recently worked on and the stack you used.`
+    ? `Tell me about a technical project or problem you recently worked on for the ${role} role and the stack you used.`
     : `How would you optimize the time and space complexity of a solution you built for that problem?`;
 }
 
@@ -256,7 +379,9 @@ export async function generateOpeningQuestion(
       : "\nNo resume attached.",
     `\n${rag.contextBlock}`,
     "\nSTRICT RULES:",
-    "- Write a brief 1-sentence welcome, then ask EXACTLY ONE clear, conversational interview question.",
+    "- IRIS has already greeted and introduced herself to the candidate. Do NOT repeat a welcome or introduction.",
+    "- If a private resume is provided, personalize this first question directly around a specific skill, project, or experience from their resume.",
+    "- Ask EXACTLY ONE clear, conversational interview question.",
     "- Do NOT ask multiple questions or list bulleted sub-questions.",
     "- Never invent unverified company salaries, policies, or fake facts.",
     "- Keep the entire response under 90 words.",
@@ -300,7 +425,8 @@ export async function generateNextInterviewTurn(
 ): Promise<InterviewTurnOutput> {
   const companyLabel = getNormalizedCompanyFilter(config.company) ?? "General Tech Company";
   const nextQuestionNumber =
-    history.filter((m) => m.role === "interviewer").length + 1;
+    history.filter((m) => m.role === "interviewer" && !m.isIntroduction)
+      .length + 1;
   const shouldEnd = nextQuestionNumber > config.maxQuestions;
 
   const ragQuery = `${companyLabel} ${config.jobRole} ${config.interviewType} ${candidateAnswer.slice(0, 220)}`;

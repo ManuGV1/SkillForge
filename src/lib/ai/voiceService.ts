@@ -6,8 +6,15 @@ export interface SttCallbacks {
   onEnd?: () => void;
 }
 
+export interface TtsBoundaryInfo {
+  charIndex: number;
+  charLength: number;
+  spokenText: string;
+}
+
 export interface TtsCallbacks {
   onStart?: () => void;
+  onBoundary?: (info: TtsBoundaryInfo) => void;
   onEnd?: () => void;
   onError?: (userMessage: string) => void;
 }
@@ -234,12 +241,32 @@ export function createBrowserTtsProvider(options?: {
         utterance.pitch = options?.pitch ?? 1.0;
 
         const voices = synth.getVoices();
-        const preferred = voices.find((v) => v.lang.toLowerCase().startsWith("en"));
+        const englishVoices = voices.filter((v) =>
+          v.lang.toLowerCase().startsWith("en")
+        );
+        const preferred =
+          englishVoices.find((v) =>
+            /(jenny|aria|samantha|victoria|karen|zira|google us english|natural)/i.test(
+              v.name
+            )
+          ) ?? englishVoices[0];
         if (preferred) {
           utterance.voice = preferred;
         }
 
         utterance.onstart = () => callbacks?.onStart?.();
+        utterance.onboundary = (event: SpeechSynthesisEvent) => {
+          if (typeof event.charIndex === "number") {
+            callbacks?.onBoundary?.({
+              charIndex: event.charIndex,
+              charLength:
+                typeof event.charLength === "number" && event.charLength > 0
+                  ? event.charLength
+                  : 1,
+              spokenText: clean,
+            });
+          }
+        };
         utterance.onend = () => callbacks?.onEnd?.();
         utterance.onerror = () => callbacks?.onEnd?.();
 

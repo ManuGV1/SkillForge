@@ -70,6 +70,7 @@ interface InterviewMessage {
   content: string;
   createdAt: string;
   questionNumber?: number;
+  isIntroduction?: boolean;
   ragSources?: RagSourceRef[];
 }
 
@@ -116,6 +117,7 @@ interface PersistedInterviewSession {
   status: "ACTIVE" | "COMPLETED" | string;
   resumeTitle: string | null;
   resumeSource: string;
+  candidateName?: string | null;
   messages: InterviewMessage[];
   evaluation?: InterviewEvaluationReport | null;
   questionCount: number;
@@ -243,6 +245,10 @@ export default function InterviewSetupClient({
     useState<PersistedInterviewSession | null>(null);
   const [answerInput, setAnswerInput] = useState("");
   const [starting, setStarting] = useState(false);
+  const [analyzingResume, setAnalyzingResume] = useState(false);
+  const [completedIntroSessions, setCompletedIntroSessions] = useState<
+    Record<string, boolean>
+  >({});
   const [submitting, setSubmitting] = useState(false);
   const [ending, setEnding] = useState(false);
   const [evaluating, setEvaluating] = useState(false);
@@ -310,16 +316,73 @@ export default function InterviewSetupClient({
     onSubmitAnswer: submitAnswerText,
   });
 
+  const introMessage = useMemo(
+    () => activeSession?.messages.find((m) => m.isIntroduction) ?? null,
+    [activeSession]
+  );
+
+  const isIntroPending = useMemo(() => {
+    if (!activeSession || activeSession.status !== "ACTIVE" || !introMessage) {
+      return false;
+    }
+    const hasCandidateReply = activeSession.messages.some(
+      (m) => m.role === "candidate"
+    );
+    if (hasCandidateReply) return false;
+    return !completedIntroSessions[activeSession.id];
+  }, [activeSession, introMessage, completedIntroSessions]);
+
+  const visibleMessages = useMemo(() => {
+    if (!activeSession) return [];
+    if (isIntroPending && introMessage) {
+      return [introMessage];
+    }
+    return activeSession.messages;
+  }, [activeSession, isIntroPending, introMessage]);
+
+  const markIntroCompleted = useCallback((sessionId: string) => {
+    setCompletedIntroSessions((prev) =>
+      prev[sessionId] ? prev : { ...prev, [sessionId]: true }
+    );
+  }, []);
+
   useEffect(() => {
     if (!activeSession || activeSession.status === "COMPLETED") return;
-    const lastInterviewer = [...activeSession.messages]
+    if (voice.isMuted) return;
+    const lastInterviewer = [...visibleMessages]
       .reverse()
       .find((m) => m.role === "interviewer");
     if (!lastInterviewer) return;
     if (lastAutoSpokenMsgRef.current === lastInterviewer.id) return;
     lastAutoSpokenMsgRef.current = lastInterviewer.id;
-    voice.speakMessage(lastInterviewer.id, lastInterviewer.content);
-  }, [activeSession, voice]);
+    voice.speakMessage(lastInterviewer.id, lastInterviewer.content, {
+      onEnd:
+        lastInterviewer.isIntroduction && isIntroPending
+          ? () => markIntroCompleted(activeSession.id)
+          : undefined,
+    });
+  }, [
+    activeSession,
+    visibleMessages,
+    isIntroPending,
+    markIntroCompleted,
+    voice,
+  ]);
+
+  useEffect(() => {
+    if (!activeSession || !isIntroPending) return;
+    if (!voice.isMuted && voice.ttsSupported) return;
+    const timer = window.setTimeout(() => {
+      markIntroCompleted(activeSession.id);
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, [
+    activeSession,
+    isIntroPending,
+    voice.isMuted,
+    voice.ttsSupported,
+    markIntroCompleted,
+  ]);
 
   const selectedCompany = useMemo(
     () => companies.find((c) => c.key === selectedCompanyKey) ?? null,
@@ -386,6 +449,42 @@ export default function InterviewSetupClient({
     }
   }, [activeSession]);
 
+  const extractPdfResumeText = async (file: File): Promise<string> => {
+    try {
+      const pdfjs = await import("pdfjs-dist");
+      if (pdfjs.GlobalWorkerOptions) {
+        pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+      }
+      const arrayBuffer = await file.arrayBuffer();
+      const pdfDoc = await pdfjs.getDocument({ data: arrayBuffer }).promise;
+      const maxPages = Math.min(pdfDoc.numPages, 3);
+      const pageTexts: string[] = [];
+
+      for (let pageNum = 1; pageNum <= maxPages; pageNum++) {
+        const page = await pdfDoc.getPage(pageNum);
+        const textContent = await page.getTextContent();
+        let lineBuf = "";
+        for (const item of textContent.items) {
+          if (!("str" in item)) continue;
+          const str = item.str;
+          lineBuf += str;
+          if ("hasEOL" in item && item.hasEOL) {
+            lineBuf += "\n";
+          } else if (str && !str.endsWith(" ")) {
+            lineBuf += " ";
+          }
+        }
+        if (lineBuf.trim()) {
+          pageTexts.push(lineBuf.trim());
+        }
+      }
+
+      return pageTexts.join("\n").slice(0, 3500);
+    } catch {
+      return "";
+    }
+  };
+
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -401,16 +500,21 @@ export default function InterviewSetupClient({
       return;
     }
 
+    setError(null);
+    setAnalyzingResume(true);
     let extractedText = "";
-    if (lowerName.endsWith(".txt") || file.type === "text/plain") {
-      try {
+    try {
+      if (lowerName.endsWith(".txt") || file.type === "text/plain") {
         extractedText = (await file.text()).slice(0, 3500);
-      } catch {
-        extractedText = "";
+      } else if (lowerName.endsWith(".pdf") || file.type === "application/pdf") {
+        extractedText = await extractPdfResumeText(file);
       }
+    } catch {
+      extractedText = "";
+    } finally {
+      setAnalyzingResume(false);
     }
 
-    setError(null);
     setUploadedFile({
       name: file.name,
       sizeKb: Math.max(1, Math.round(file.size / 1024)),
@@ -639,6 +743,7 @@ export default function InterviewSetupClient({
                   .reverse()
                   .find((m) => m.role === "interviewer")?.content ?? ""
               }
+              speechBoundary={voice.speechBoundary}
               companyLabel={activeSession.company || undefined}
             />
 
@@ -700,7 +805,7 @@ export default function InterviewSetupClient({
                   ) : (
                     <button
                       type="button"
-                      disabled={submitting || !voice.sttSupported}
+                      disabled={submitting || isIntroPending || !voice.sttSupported}
                       onClick={voice.startListening}
                       className="inline-flex items-center gap-1.5 rounded-sm border border-primary/50 bg-primary/15 px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/25 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                     >
@@ -714,7 +819,12 @@ export default function InterviewSetupClient({
                 {voice.voiceState === "speaking" && (
                   <button
                     type="button"
-                    onClick={voice.stopSpeaking}
+                    onClick={() => {
+                      voice.stopSpeaking();
+                      if (isIntroPending && activeSession) {
+                        markIntroCompleted(activeSession.id);
+                      }
+                    }}
                     className="inline-flex items-center gap-1.5 rounded-sm border border-border-sharp bg-bg-base px-2.5 py-1.5 text-xs font-semibold text-text-main hover:border-primary/50 cursor-pointer"
                   >
                     <Square className="h-3 w-3" />
@@ -802,8 +912,10 @@ export default function InterviewSetupClient({
 
             {/* Transcript */}
             <div className="max-h-[460px] flex-1 space-y-4 overflow-y-auto px-5 py-4">
-              {activeSession.messages.map((msg) => {
+              {visibleMessages.map((msg) => {
                 const isInterviewer = msg.role === "interviewer";
+                const isCurrentlySpeaking =
+                  isInterviewer && voice.activeSpeakingMessageId === msg.id;
                 return (
                   <div
                     key={msg.id}
@@ -812,20 +924,48 @@ export default function InterviewSetupClient({
                     }`}
                   >
                     <div
-                      className={`max-w-[90%] rounded-sm border px-4 py-3 text-sm leading-relaxed ${
-                        isInterviewer
-                          ? "border-border-sharp bg-bg-base text-text-main"
-                          : "border-primary/40 bg-primary/10 text-text-main"
+                      className={`max-w-[90%] rounded-sm border px-4 py-3 text-sm leading-relaxed transition-colors ${
+                        isCurrentlySpeaking
+                          ? "border-primary/70 bg-bg-base text-text-main shadow-[0_0_16px_rgba(255,107,0,0.12)]"
+                          : isInterviewer
+                            ? "border-border-sharp bg-bg-base text-text-main"
+                            : "border-primary/40 bg-primary/10 text-text-main"
                       }`}
                     >
-                      <div className="mb-1 flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-text-sub">
+                      <div className="mb-1 flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-wider text-text-sub">
                         <span className={isInterviewer ? "text-primary" : ""}>
                           {isInterviewer
-                            ? msg.questionNumber
-                              ? `Interviewer · Q${msg.questionNumber}`
-                              : "Interviewer · Closing Summary"
+                            ? msg.isIntroduction
+                              ? "IRIS · Introduction"
+                              : msg.questionNumber
+                                ? `IRIS · Q${msg.questionNumber}`
+                                : "IRIS · Closing Summary"
                             : "You"}
                         </span>
+                        {isInterviewer && voice.ttsSupported && (
+                          <span className="flex items-center gap-1.5">
+                            {isCurrentlySpeaking ? (
+                              <span className="inline-flex items-center gap-1 text-primary">
+                                <Volume2 className="h-3 w-3 animate-pulse" />
+                                Speaking
+                              </span>
+                            ) : !voice.isMuted ? (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  voice.speakMessage(msg.id, msg.content, {
+                                    force: true,
+                                  })
+                                }
+                                className="inline-flex items-center gap-1 text-text-sub hover:text-primary cursor-pointer"
+                                title="Replay question audio"
+                              >
+                                <Volume2 className="h-3 w-3" />
+                                Replay
+                              </button>
+                            ) : null}
+                          </span>
+                        )}
                       </div>
                       <div className="whitespace-pre-wrap">{msg.content}</div>
 
@@ -847,6 +987,26 @@ export default function InterviewSetupClient({
                   </div>
                 );
               })}
+
+              {isIntroPending && activeSession && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-primary/30 bg-primary/5 px-3.5 py-2.5 text-xs text-text-dim">
+                  <span className="flex items-center gap-2">
+                    <Volume2 className="h-3.5 w-3.5 animate-pulse text-primary" />
+                    IRIS is introducing the session. Question 1 will begin once
+                    the introduction finishes...
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      voice.stopSpeaking();
+                      markIntroCompleted(activeSession.id);
+                    }}
+                    className="rounded-sm border border-primary/50 bg-primary/15 px-2.5 py-1 text-[11px] font-semibold text-primary hover:bg-primary/25 cursor-pointer"
+                  >
+                    Continue to Q1
+                  </button>
+                </div>
+              )}
 
               {submitting && (
                 <div className="flex items-center gap-2 text-xs text-text-dim">
@@ -907,8 +1067,12 @@ export default function InterviewSetupClient({
                         handleSubmitAnswer();
                       }
                     }}
-                    placeholder="Type your answer clearly (Enter to send, Shift+Enter for new line)..."
-                    disabled={submitting}
+                    placeholder={
+                      isIntroPending
+                        ? "IRIS is introducing the session... Question 1 will appear shortly."
+                        : "Type your answer clearly (Enter to send, Shift+Enter for new line)..."
+                    }
+                    disabled={submitting || isIntroPending}
                     className="w-full resize-none rounded-sm border border-border-sharp bg-bg-base px-3.5 py-2.5 text-sm text-text-main placeholder:text-text-sub/60 focus:border-primary focus:outline-none disabled:opacity-60"
                   />
                   <div className="flex items-center justify-between">
@@ -917,7 +1081,7 @@ export default function InterviewSetupClient({
                     </span>
                     <button
                       type="button"
-                      disabled={submitting || !answerInput.trim()}
+                      disabled={submitting || isIntroPending || !answerInput.trim()}
                       onClick={handleSubmitAnswer}
                       className="inline-flex items-center gap-2 rounded-sm bg-primary px-4 py-2 text-xs font-bold text-bg-base transition-opacity hover:opacity-90 disabled:opacity-50 cursor-pointer"
                     >
@@ -1466,9 +1630,11 @@ export default function InterviewSetupClient({
                 )}
               </div>
               <p className="mt-1 text-xs text-text-dim">
-                {uploadedFile
-                  ? `Selected: ${uploadedFile.name} (${uploadedFile.sizeKb} KB)`
-                  : "PDF, DOC, DOCX, or TXT (max 5 MB, private to your session)"}
+                {analyzingResume
+                  ? "Analyzing resume text..."
+                  : uploadedFile
+                    ? `Selected: ${uploadedFile.name} (${uploadedFile.sizeKb} KB)`
+                    : "PDF, DOC, DOCX, or TXT (max 5 MB, private to your session)"}
               </p>
               <input
                 ref={fileInputRef}
