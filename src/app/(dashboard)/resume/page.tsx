@@ -7,6 +7,7 @@ import ResumeForm from "@/components/resume/ResumeForm";
 import { ResumePreview, ResumeData } from "@/components/resume/ResumePreview";
 import ResumeLockedView from "@/components/resume/ResumeLockedView";
 import SkillAssessmentPanel from "@/components/resume/SkillAssessmentPanel";
+import { downloadResumePdf } from "@/lib/resume/resumePdf";
 import {
   FileText,
   Loader2,
@@ -146,10 +147,18 @@ export default function ResumeBuilderPage() {
     }
   };
 
-  // Download PDF handler
+  // Download A4 PDF handler — exports ONLY the formatted resume preview
   const handleDownloadPdf = () => {
-    if (typeof window !== "undefined") {
-      window.print();
+    if (!resumeData) return;
+    try {
+      setError(null);
+      downloadResumePdf(resumeData);
+    } catch (err: unknown) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Failed to generate A4 PDF. Please try again."
+      );
     }
   };
 
@@ -190,7 +199,7 @@ export default function ResumeBuilderPage() {
     <div className="min-h-screen bg-bg-base py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-[1600px] mx-auto space-y-6">
         {/* Header Breadcrumbs & Status Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border-sharp pb-4">
+        <div className="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border-sharp pb-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-xs font-mono text-text-dim">
               <Link
@@ -296,7 +305,7 @@ export default function ResumeBuilderPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Left Column: Editor Form */}
             <div
-              className={`lg:col-span-6 space-y-6 ${
+              className={`no-print lg:col-span-6 space-y-6 ${
                 mobileMode === "preview" ? "hidden lg:block" : "block"
               }`}
             >
@@ -311,11 +320,11 @@ export default function ResumeBuilderPage() {
 
             {/* Right Column: Sticky Real-Time Live Preview */}
             <div
-              className={`lg:col-span-6 lg:sticky lg:top-24 space-y-3 ${
+              className={`lg:col-span-6 lg:sticky lg:top-24 space-y-3 print:block ${
                 mobileMode === "editor" ? "hidden lg:block" : "block"
               }`}
             >
-              <div className="flex items-center justify-between px-1">
+              <div className="no-print flex items-center justify-between px-1">
                 <span className="text-xs font-mono uppercase tracking-wider text-text-sub flex items-center gap-1.5">
                   <Eye className="w-3.5 h-3.5 text-primary" />
                   Live Placement Preview (A4 Page Fit)
@@ -326,7 +335,7 @@ export default function ResumeBuilderPage() {
               </div>
 
               {/* Preview Wrapper Container */}
-              <div className="overflow-x-auto bg-zinc-900/60 border border-border-sharp/80 rounded-xl p-4 sm:p-6 flex justify-center shadow-2xl">
+              <div className="overflow-x-auto bg-zinc-900/60 border border-border-sharp/80 rounded-xl p-4 sm:p-6 flex justify-center shadow-2xl print:bg-white print:border-0 print:p-0 print:shadow-none print:overflow-visible">
                 <ResumePreview
                   ref={previewRef}
                   data={resumeData}

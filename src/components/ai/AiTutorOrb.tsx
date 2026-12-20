@@ -224,7 +224,7 @@ export default function AiTutorOrb() {
       {/* Floating Futuristic AI Orb Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className={`fixed bottom-6 right-6 z-50 group flex items-center justify-center h-14 w-14 rounded-full bg-bg-surface border-2 transition-all duration-300 cursor-pointer focus:outline-none ${
+        className={`no-print fixed bottom-6 right-6 z-50 group flex items-center justify-center h-14 w-14 rounded-full bg-bg-surface border-2 transition-all duration-300 cursor-pointer focus:outline-none ${
           voiceState === "listening"
             ? "border-cyan-400 shadow-[0_0_30px_rgba(34,211,238,0.7)]"
             : voiceState === "speaking"
@@ -278,7 +278,7 @@ export default function AiTutorOrb() {
 
       {/* Floating Chat Modal / Drawer */}
       {isOpen && (
-        <div className="fixed bottom-24 right-4 sm:right-6 w-[calc(100vw-2rem)] sm:w-[440px] h-[580px] max-h-[80vh] z-50 flex flex-col bg-bg-surface border border-border-sharp rounded-md shadow-2xl overflow-hidden backdrop-blur-xl animate-fade-in font-sans">
+        <div className="no-print fixed bottom-24 right-4 sm:right-6 w-[calc(100vw-2rem)] sm:w-[440px] h-[580px] max-h-[80vh] z-50 flex flex-col bg-bg-surface border border-border-sharp rounded-md shadow-2xl overflow-hidden backdrop-blur-xl animate-fade-in font-sans">
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3.5 bg-bg-base/90 border-b border-border-sharp">
             <div className="flex items-center gap-2.5">
