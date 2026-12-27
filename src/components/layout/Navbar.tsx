@@ -20,6 +20,7 @@ import {
   Briefcase,
   Video,
   Award,
+  Users,
 } from "lucide-react";
 
 export default function Navbar() {
@@ -28,7 +29,8 @@ export default function Navbar() {
 
   const isLoggedIn = !!session?.user;
   const role = session?.user?.role?.toUpperCase();
-  const isAdmin = role === "ADMIN" || role === "SUPER_ADMIN";
+  const isSuperAdmin = role === "SUPER_ADMIN";
+  const isAdmin = role === "ADMIN" || isSuperAdmin;
 
   const publicLinks = [
     { label: "Discover", href: "/#paths" },
@@ -92,12 +94,22 @@ export default function Navbar() {
             ) : isAdmin ? (
               <>
                 <Link
-                  href="/admin"
+                  href={isSuperAdmin ? "/dashboard" : "/admin"}
                   className="flex items-center gap-1.5 font-sans text-xs font-semibold text-text-dim transition-colors duration-150 hover:text-text-main lg:text-sm"
                 >
                   <LayoutDashboard className="h-4 w-4 text-primary" />
                   Dashboard
                 </Link>
+
+                {isSuperAdmin && (
+                  <Link
+                    href="/admin/users"
+                    className="flex items-center gap-1.5 font-sans text-xs font-semibold text-text-dim transition-colors duration-150 hover:text-text-main lg:text-sm"
+                  >
+                    <Users className="h-4 w-4 text-emerald-400" />
+                    Users
+                  </Link>
+                )}
 
                 <Link
                   href="/admin/placement"
@@ -310,13 +322,24 @@ export default function Navbar() {
             ) : isAdmin ? (
               <div className="flex flex-col gap-2 pt-2">
                 <Link
-                  href="/admin"
+                  href={isSuperAdmin ? "/dashboard" : "/admin"}
                   onClick={() => setIsOpen(false)}
                   className="inline-flex w-full items-center gap-3 rounded-sm bg-bg-base/50 px-4 py-3 font-sans text-sm font-semibold text-text-main hover:bg-bg-elevated"
                 >
                   <LayoutDashboard className="h-4 w-4 text-primary" />
                   Dashboard
                 </Link>
+
+                {isSuperAdmin && (
+                  <Link
+                    href="/admin/users"
+                    onClick={() => setIsOpen(false)}
+                    className="inline-flex w-full items-center gap-3 rounded-sm bg-bg-base/50 px-4 py-3 font-sans text-sm font-semibold text-text-main hover:bg-bg-elevated"
+                  >
+                    <Users className="h-4 w-4 text-emerald-400" />
+                    Users &amp; Roles
+                  </Link>
+                )}
 
                 <Link
                   href="/admin/placement"

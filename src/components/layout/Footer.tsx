@@ -121,10 +121,22 @@ export default function Footer() {
         {/* Divider + Bottom Section */}
         <div className="mt-12 pt-8 border-t border-border-sharp/40 flex flex-col md:flex-row items-center justify-between gap-4">
 
-          <p className="font-sans text-xs text-text-sub">
-            &copy; {currentYear} SkillForge. A product of CODE404.
-            All rights reserved.
-          </p>
+          <div className="flex flex-col items-center md:items-start gap-1 text-center md:text-left">
+            <p className="font-sans text-xs text-text-dim">
+              Designed &amp; developed by{" "}
+              <a
+                href="https://manugv.ai.studio/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-text-main hover:text-primary transition-colors duration-150"
+              >
+                Manu GV
+              </a>
+            </p>
+            <p className="font-sans text-xs text-text-sub">
+              &copy; {currentYear} SkillForge. All rights reserved.
+            </p>
+          </div>
 
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
             <div className="flex items-center gap-4 font-sans text-xs text-text-sub">

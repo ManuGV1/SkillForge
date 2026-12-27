@@ -19,6 +19,7 @@ import {
   Video,
 } from "lucide-react";
 import { getStudentAnalytics } from "@/lib/analytics/studentAnalytics";
+import SuperAdminDashboard from "@/components/admin/SuperAdminDashboard";
 
 export default async function DashboardPage() {
   const session = await auth();
@@ -40,6 +41,15 @@ export default async function DashboardPage() {
 
   if (!user) {
     redirect("/login");
+  }
+
+  if (user.role?.name?.toUpperCase() === "SUPER_ADMIN") {
+    return (
+      <SuperAdminDashboard
+        operatorEmail={user.email}
+        operatorName={user.name}
+      />
+    );
   }
 
   const profile = user.profile;
